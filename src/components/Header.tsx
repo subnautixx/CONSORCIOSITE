@@ -4,7 +4,7 @@ import { IconeWhats } from './Icones'
 export default function Header({ whatsapp }: { whatsapp: string }) {
   return (
     <header className="sticky top-0 z-30 border-b border-linha bg-papel/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-7 px-5">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 lg:gap-7">
         <a href="#" className="leading-tight">
           <span className="block font-display text-xl font-extrabold tracking-tight">{site.marca}</span>
           <span className="block text-xs text-tinta-2">{site.assinatura}</span>

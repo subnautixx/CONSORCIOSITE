@@ -42,7 +42,7 @@ export default function Comparativo({ cat, sim }: { cat: Categoria; sim: Simulac
         {sim.economia > 0 && (
           <p>
             <span className="block text-lg font-medium">No consórcio você paga</span>
-            <span className="num block text-6xl font-extrabold leading-none text-mata lg:text-7xl">{reaisInteiro(economia)}</span>
+            <span className="num block text-[clamp(2rem,11vw,3.75rem)] font-extrabold leading-none text-mata lg:text-7xl">{reaisInteiro(economia)}</span>
             <span className="block text-lg font-medium">a menos.</span>
           </p>
         )}

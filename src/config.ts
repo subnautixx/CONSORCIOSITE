@@ -107,5 +107,9 @@ export const categorias: Categoria[] = [
 
 export const categoriaPorId = (id: CategoriaId) => categorias.find((c) => c.id === id)!
 
-// Imagens do topo, uma por categoria (coloque os arquivos em public/img).
-export const imagens: Partial<Record<CategoriaId, string>> = {}
+export const imagens: Record<CategoriaId, string> = {
+  carro: '/img/hero-carro.webp',
+  moto: '/img/hero-moto.webp',
+  imovel: '/img/hero-imovel.webp',
+  pesados: '/img/hero-pesados.webp',
+}
