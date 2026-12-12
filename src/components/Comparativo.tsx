@@ -14,9 +14,9 @@ export default function Comparativo({ cat, sim }: { cat: Categoria; sim: Simulac
   ]
   return (
     <section id="comparativo" aria-labelledby="t-comp" className="mx-auto max-w-6xl px-5 py-16 lg:py-24">
-      <h2 id="t-comp" className="max-w-3xl text-4xl font-extrabold lg:text-6xl">A mesma compra, duas contas.</h2>
+      <h2 id="t-comp" className="max-w-3xl text-3xl font-semibold lg:text-5xl">Quanto custa uma carta de {reaisInteiro(sim.credito)}?</h2>
       <p className="mt-4 max-w-xl text-lg text-tinta-2">
-        Quanto você paga ao todo por {reaisInteiro(sim.credito)} em cada caminho, usando a simulação que você fez lá em cima.
+        Compare o total estimado do consórcio com o de um financiamento do mesmo valor.
       </p>
 
       <div className="mt-12 space-y-8">
@@ -26,7 +26,7 @@ export default function Comparativo({ cat, sim }: { cat: Categoria; sim: Simulac
               <h3 className="text-2xl font-bold">{l.nome}</h3>
               <p className="num text-3xl font-extrabold lg:text-4xl">{reaisInteiro(l.total)}</p>
             </div>
-            <div className="mt-3 h-7 bg-papel-2 lg:h-9">
+            <div className="mt-3 h-3 bg-papel-2">
               <motion.div
                 className={`h-full origin-left ${l.cor}`}
                 initial={{ width: 0 }} whileInView={{ width: `${(l.total / maior) * 100}%` }} animate={{ width: `${(l.total / maior) * 100}%` }}
@@ -41,15 +41,14 @@ export default function Comparativo({ cat, sim }: { cat: Categoria; sim: Simulac
       <div className="mt-12 grid gap-8 border-t-2 border-tinta pt-8 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
         {sim.economia > 0 && (
           <p>
-            <span className="block text-lg font-medium">No consórcio você paga</span>
+            <span className="block text-lg font-medium">Diferença estimada</span>
             <span className="num block text-[clamp(2rem,11vw,3.75rem)] font-extrabold leading-none text-mata lg:text-7xl">{reaisInteiro(economia)}</span>
-            <span className="block text-lg font-medium">a menos.</span>
           </p>
         )}
         <div className="space-y-3 text-tinta-2">
           <p>
-            <strong className="text-tinta">O outro lado da conta:</strong> no financiamento você leva o bem na hora. No consórcio, só quando
-            for contemplado, por sorteio ou lance. Se você não tem pressa, a diferença fica no seu bolso.
+            O financiamento permite comprar após a aprovação do crédito. No consórcio, você precisa esperar pela contemplação.
+            Compare também os prazos, que podem ser diferentes.
           </p>
           <p className="text-sm">
             Exemplo ilustrativo. Financiamento pela tabela Price a {pct(cat.jurosFinanciamento, 2)} ao mês em {fin.prazo} meses, sem

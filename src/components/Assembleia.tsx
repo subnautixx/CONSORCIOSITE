@@ -39,14 +39,13 @@ export default function Assembleia({ sim }: { sim: Simulacao }) {
     <section id="contemplacao" aria-labelledby="t-assembleia" className="bg-mata text-papel">
       <div className="mx-auto grid max-w-6xl gap-12 px-5 py-16 lg:grid-cols-[1fr_1.15fr] lg:gap-16 lg:py-24">
         <div>
-          <h2 id="t-assembleia" className="text-4xl font-extrabold lg:text-6xl">Todo mês, o grupo contempla alguém.</h2>
+          <h2 id="t-assembleia" className="text-3xl font-semibold lg:text-5xl">Quando posso usar a carta de crédito?</h2>
           <div className="mt-8 max-w-md space-y-4 text-lg text-papel/85">
             <p>
-              Você entra num grupo de pessoas que querem a mesma coisa. Todos pagam a parcela, e o dinheiro do mês compra o bem de alguns.
+              Você precisa ser contemplado. A assembleia do grupo define quais cotas poderão usar o crédito naquele mês.
             </p>
             <p>
-              <strong className="text-papel">Por sorteio:</strong> toda cota em dia concorre, todo mês.{' '}
-              <strong className="text-papel">Por lance:</strong> quem antecipa mais parcelas passa na frente.
+              Você pode participar do sorteio ou oferecer um lance, antecipando parte dos pagamentos. As regras variam por grupo.
             </p>
             <p>
               Contemplado, você recebe a <strong className="text-papel">carta de crédito</strong> e compra à vista. Depois, segue pagando as

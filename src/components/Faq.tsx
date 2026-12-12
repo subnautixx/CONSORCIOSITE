@@ -15,7 +15,7 @@ export default function Faq() {
   const [aberta, setAberta] = useState<number | null>(0)
   return (
     <section id="duvidas" aria-labelledby="t-faq" className="mx-auto grid max-w-6xl gap-8 px-5 py-16 lg:grid-cols-[1fr_1.6fr] lg:gap-16 lg:py-24">
-      <h2 id="t-faq" className="text-4xl font-extrabold lg:text-6xl">O que todo mundo pergunta.</h2>
+      <h2 id="t-faq" className="text-3xl font-semibold lg:text-5xl">Dúvidas sobre o consórcio</h2>
       <div className="border-t-2 border-tinta">
         {perguntas.map(([p, r], i) => {
           const ativa = aberta === i
