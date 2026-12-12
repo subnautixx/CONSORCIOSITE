@@ -13,8 +13,7 @@ npm run build    # gera dist/
 
 Tudo que é do negócio está em `src/config.ts`:
 
-- `site.whatsapp`: número que recebe as propostas (só dígitos, com 55).
-- `site.administradora` e `site.empresa`: a administradora (Itaú) já está preenchida. Falta o CNPJ da 4F Motors; o rodapé mostra "A DEFINIR" enquanto estiver vazio.
+- Verificar o recebimento pelo WhatsApp de consórcio e conferir o nome empresarial no rodapé. Os CNPJs da 4F Motors e da administradora estão configurados.
 - `categorias`: faixas de crédito, prazos e fatores de parcela. Carro e imóvel usam as tabelas de referência do Consórcio Itaú; moto e pesados não têm tabela e mostram "sai na simulação oficial". Referência não é oferta: o valor exato sai no portal do Itaú.
 - `imagens`: imagem do topo por categoria (arquivos em `public/img`). Os pedidos de imagem estão em `docs/imagens.md`.
 
