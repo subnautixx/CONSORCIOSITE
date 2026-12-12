@@ -17,12 +17,6 @@ type Props = {
   onContratar: () => void
 }
 
-const Chevron = () => (
-  <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M1.5 3.5 5 7l3.5-3.5" />
-  </svg>
-)
-
 export default function Hero({ cat, sim, whatsapp, onCategoria, onCredito, onPrazo, onContratar }: Props) {
   // Texto do campo enquanto a pessoa digita; só vira valor válido ao sair do campo.
   const [texto, setTexto] = useState(reaisInteiro(sim.credito))
@@ -46,69 +40,58 @@ export default function Hero({ cat, sim, whatsapp, onCategoria, onCredito, onPra
   }
 
   return (
-    <section id="simular" className="mx-auto max-w-6xl px-5 pb-16 pt-10 lg:pb-24 lg:pt-16">
-      <h1 className="sr-only">Simule seu consórcio sem juros</h1>
-
-      <div className="frase max-w-5xl">
-        Quero{' '}
-        <label className="lacuna">
-          <span className="sr-only">O que você quer comprar</span>
-          <span aria-hidden="true">{artigo[cat.id]}</span>
-          <Chevron />
-          <select value={cat.id} onChange={(e) => onCategoria(e.target.value as CategoriaId)}>
-            {categorias.map((c) => <option key={c.id} value={c.id}>{artigo[c.id]}</option>)}
-          </select>
-        </label>{' '}
-        de{' '}
-        <label className="lacuna">
-          <span className="sr-only">Valor do crédito</span>
-          <span aria-hidden="true" className="num invisible whitespace-pre">{texto || '0'}</span>
-          <input
-            inputMode="numeric" autoComplete="off" value={texto} className="absolute inset-0 w-full"
-            onChange={(e) => setTexto(e.target.value)} onBlur={confirmarTexto} onFocus={(e) => e.target.select()}
-            onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-          />
-        </label>{' '}
-        em{' '}
-        <label className="lacuna">
-          <span className="sr-only">Prazo em meses</span>
-          <span aria-hidden="true" className="num">{sim.prazo} meses</span>
-          <Chevron />
-          <select value={sim.prazo} onChange={(e) => onPrazo(Number(e.target.value))}>
-            {cat.prazos.map((p) => <option key={p} value={p}>{p} meses</option>)}
-          </select>
-        </label>
-        .
-      </div>
-
-      <div className="mt-7 max-w-xl">
-        <input
-          type="range" aria-label="Ajustar o valor do crédito" min={cat.min} max={cat.max} step={cat.passo} value={sim.credito}
-          onChange={(e) => onCredito(Number(e.target.value))} style={{ '--p': `${progresso}%` } as React.CSSProperties}
-        />
-        <div className="flex justify-between text-sm text-tinta-2">
-          <span>{reaisInteiro(cat.min)}</span>
-          <span>{reaisInteiro(cat.max)}</span>
-        </div>
-      </div>
-
-      <div className="mt-12 grid gap-10 border-t-2 border-tinta pt-8 lg:mt-16 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
-        <div>
-          <p className="text-lg font-medium">Sua parcela fica em</p>
-          <p aria-live="polite" aria-atomic="true" className="num mt-1 flex items-start font-extrabold leading-[0.85] text-mata">
-            <span className="mr-2 mt-[0.35em] text-[clamp(1.25rem,3vw,2rem)]">R$</span>
-            <span className="text-[clamp(4.5rem,21vw,11rem)]">{inteiro}</span>
-            <span className="mt-[0.3em] text-[clamp(1.5rem,4vw,2.75rem)]">,{centavos}</span>
-          </p>
-          <p className="mt-4 text-lg text-tinta-2">por mês. Sem juros e sem entrada.</p>
-          {imagem && <img key={imagem} src={imagem} alt="" className="troca mt-8 w-full max-w-md" />}
-        </div>
-
-        <div>
-          <p className="font-semibold">Do que essa parcela é feita</p>
-          <div className="mt-3 flex h-3 gap-0.5" aria-hidden="true">
-            {partes.map((p) => <span key={p.nome} className={p.cor} style={{ width: `${p.fracao * 100}%` }} />)}
+    <section id="simular" className="bg-mata text-papel">
+      <div className="mx-auto grid max-w-6xl items-center gap-5 px-4 py-6 sm:px-6 lg:grid-cols-2 lg:gap-14 lg:py-12">
+        <div className="flex items-center justify-between lg:block">
+          <div>
+            <p className="mb-2 text-xs font-bold uppercase tracking-widest text-folha">Simulador de consórcio</p>
+            <h1 className="text-3xl font-extrabold leading-none sm:text-5xl lg:text-7xl">
+              Planeje a compra de <span className="text-ambar">{artigo[cat.id]}.</span>
+            </h1>
           </div>
+          <img key={imagem} src={imagem} alt="" width="1200" height="800" fetchPriority="high"
+            className="troca w-[36%] shrink-0 sm:max-w-60 lg:mt-6 lg:w-full lg:max-w-none" />
+        </div>
+
+        <div className="min-w-0 rounded-3xl bg-papel p-4 text-tinta shadow-xl sm:p-8">
+          <div role="group" aria-label="Tipo de bem" className="grid grid-cols-4 rounded-xl bg-papel-2 p-1">
+            {categorias.map(c => (
+              <button key={c.id} type="button" aria-pressed={cat.id === c.id}
+                onClick={() => c.id !== cat.id && onCategoria(c.id)}
+                className="min-h-11 cursor-pointer rounded-lg text-[13px] font-semibold hover:underline aria-pressed:bg-mata aria-pressed:text-papel sm:text-base">
+                {c.nome}
+              </button>
+            ))}
+          </div>
+          <label className="mt-5 flex flex-wrap items-center justify-between gap-1 font-semibold">
+            Valor do crédito
+            <input inputMode="numeric" autoComplete="off" value={texto} maxLength={14}
+              className="num w-[9em] max-w-full border-b-2 border-ambar text-right text-xl font-bold text-mata sm:text-2xl"
+              onChange={e => setTexto(soDigitos(e.target.value))} onBlur={confirmarTexto} onFocus={e => e.target.select()}
+              onKeyDown={e => e.key === 'Enter' && e.currentTarget.blur()} />
+          </label>
+          <input className="mt-2" type="range" aria-label="Ajustar o valor do crédito" aria-valuetext={reaisInteiro(sim.credito)}
+            min={cat.min} max={cat.max} step={cat.passo} value={sim.credito}
+            onChange={e => onCredito(Number(e.target.value))} style={{ '--p': `${progresso}%` } as React.CSSProperties} />
+          <div className="flex justify-between text-sm text-tinta-2">
+            <span>{reaisInteiro(cat.min)}</span><span>{reaisInteiro(cat.max)}</span>
+          </div>
+          <label className="my-4 flex items-center justify-between font-semibold">
+            Prazo
+            <select className="min-h-11 cursor-pointer rounded-lg border border-linha bg-white px-3"
+              value={sim.prazo} onChange={e => onPrazo(Number(e.target.value))}>
+              {cat.prazos.map(p => <option key={p} value={p}>{p} meses</option>)}
+            </select>
+          </label>
+          <div className="border-t border-linha pt-4">
+            <p className="text-tinta-2">Parcela mensal estimada</p>
+            <p aria-live="polite" className="sr-only">{reais(sim.parcela)} por mês</p>
+            <p aria-hidden="true" className="num text-[clamp(2rem,10vw,4rem)] font-extrabold leading-tight text-mata">
+              <span className="text-[0.55em]">R$ </span>{inteiro}<span className="text-[0.55em]">,{centavos}</span>
+            </p>
+          </div>
+          <details className="mt-2">
+            <summary className="cursor-pointer py-2 font-semibold text-mata">Ver composição da parcela</summary>
           <dl className="mt-4 divide-y divide-linha border-b border-linha">
             {partes.map((p) => (
               <div key={p.nome} className="flex items-center justify-between gap-4 py-2.5">
@@ -117,9 +100,10 @@ export default function Hero({ cat, sim, whatsapp, onCategoria, onCredito, onPra
               </div>
             ))}
           </dl>
-          <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-            <button type="button" onClick={onContratar} className="btn btn-ambar flex-1 text-base">Quero essa cota <Seta /></button>
-            <a href={whatsapp} target="_blank" rel="noreferrer" className="btn btn-linha flex-1 text-base"><IconeWhats /> Tirar dúvidas</a>
+          </details>
+          <div className="mt-6 flex flex-col gap-2 sm:flex-row lg:flex-col xl:flex-row">
+            <button type="button" onClick={onContratar} className="btn px-3 btn-ambar flex-1 text-base">Quero essa cota <Seta /></button>
+            <a href={whatsapp} target="_blank" rel="noreferrer" className="btn px-3 btn-linha flex-1 text-base"><IconeWhats /> Tirar dúvidas</a>
           </div>
           <p className="mt-3 text-sm text-tinta-2">Simulação ilustrativa. Os valores finais dependem do grupo e constam no contrato.</p>
         </div>
