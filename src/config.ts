@@ -4,13 +4,12 @@
 export const site = {
   marca: '4F Motors',
   assinatura: 'Representante autorizada do Consórcio Itaú',
-  // WhatsApp do consórcio. Só dígitos, com DDI. Ex.: 5511999999999. A DEFINIR.
-  whatsapp: '',
+  // WhatsApp do consórcio ("4F CONSORCIO" no CRM). Só dígitos, com DDI.
+  whatsapp: '5511975908030',
   // Canal de vendas da loja (carros do estoque). É outro número, não atende consórcio.
   whatsappLoja: '551125940518',
   administradora: { nome: 'Itaú Administradora de Consórcios Ltda.', curto: 'Itaú', cnpj: '00.000.776/0001-01' },
-  // CNPJ da 4F Motors: A DEFINIR.
-  empresa: { nome: '4F Motors', cnpj: '', endereco: 'Rua Maria Otília, 225, Tatuapé, São Paulo/SP' },
+  empresa: { nome: '4F Motors Comércio de Veículos e Serviços Ltda.', cnpj: '39.514.762/0001-41', endereco: 'Rua Maria Otília, 225, Tatuapé, São Paulo/SP' },
   horarioEquipe: 'todos os dias, das 9h às 18h, exceto feriados',
   centralItau: '4004 4828 (capitais e regiões metropolitanas) ou 0800 970 4828 (demais localidades)',
 }

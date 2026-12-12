@@ -4,32 +4,28 @@ Situação em 12/12/2026. O site funciona e está no branch `claude/beautiful-ma
 
 | Pendência | Situação |
 | --- | --- |
-| WhatsApp exclusivo do consórcio | Falta configurar |
-| CNPJ da 4F Motors | Falta preencher |
+| WhatsApp exclusivo do consórcio | Resolvido |
+| CNPJ da 4F Motors | Resolvido |
 | Integração com o CRM | Falta confirmar em produção |
 | Política de privacidade | Falta detalhar |
 | Recebimento das propostas | Precisa validar |
 
 ## 1. WhatsApp exclusivo do consórcio
 
-**Situação:** falta configurar.
+**Situação:** resolvido.
 
-- O campo `site.whatsapp` em `src/config.ts` está vazio.
-- Enquanto estiver vazio, todos os botões de WhatsApp abrem a conversa com a mensagem pronta, mas sem destinatário: a pessoa precisa escolher o contato sozinha.
-- O único número encontrado nos repositórios é o 55 11 2594-0518, que é o canal de venda de carros da loja. Ele aparece só na pergunta "Quero ver os carros da loja" e não recebe propostas de consórcio.
-
-**Para resolver:** informar o número do consórcio com DDI e DDD, só dígitos (exemplo: `5511999998888`), e preencher `site.whatsapp`.
+- Número: +55 11 97590-8030, cadastrado no CRM oficial como "4F CONSORCIO" (conectado, com a IA ligada).
+- Preenchido em `site.whatsapp` (`src/config.ts`). Todos os botões de WhatsApp do site abrem a conversa com esse número.
+- O 55 11 2594-0518 continua sendo só o canal de venda de carros da loja, usado na pergunta "Quero ver os carros da loja".
 
 ## 2. CNPJ da 4F Motors
 
-**Situação:** falta preencher.
+**Situação:** resolvido.
 
-- O campo `site.empresa.cnpj` em `src/config.ts` está vazio.
-- O rodapé mostra "CNPJ: A DEFINIR" em destaque até ser preenchido.
-- O CNPJ não está em nenhum dos repositórios consultados.
-- A administradora já está preenchida: Itaú Administradora de Consórcios Ltda., CNPJ 00.000.776/0001-01.
-
-**Para resolver:** informar o CNPJ e conferir se a razão social no rodapé deve ser "4F Motors" ou o nome completo da empresa.
+- Razão social: 4F Motors Comércio de Veículos e Serviços Ltda.
+- CNPJ: 39.514.762/0001-41 (tirado de documentos da loja no Google Drive).
+- Preenchido em `site.empresa` (`src/config.ts`) e mostrado no rodapé.
+- A administradora segue: Itaú Administradora de Consórcios Ltda., CNPJ 00.000.776/0001-01.
 
 ## 3. Integração com o CRM
 
@@ -37,7 +33,7 @@ Situação em 12/12/2026. O site funciona e está no branch `claude/beautiful-ma
 
 - O site já sabe enviar cada pedido em JSON para um endereço definido na variável `VITE_LEAD_WEBHOOK` (ver `.env.example`).
 - Essa variável está vazia. Hoje nenhum pedido chega ao CRM.
-- Não existe ainda, no CRM oficial (`consignacaocrm`), um endereço confirmado para receber esses pedidos. Não foi possível ler o banco do CRM nesta sessão (permissão negada).
+- O CRM oficial (`consignacaocrm`) já tem as tabelas `consortium_leads` e `consortium_proposals`, mas não há um endereço confirmado para receber os pedidos do site.
 
 **Para resolver:**
 1. Definir no CRM o endereço que recebe os pedidos do site.
@@ -65,10 +61,10 @@ Como funciona hoje:
 - **CPF e data de nascimento não vão na mensagem do WhatsApp.** Eles só são enviados pelo caminho do CRM (item 3).
 - O site não guarda nada. Se a pessoa não tocar em "Enviar pelo WhatsApp" e o CRM não estiver ligado, o pedido se perde.
 
-Consequência: enquanto os itens 1 e 3 estiverem pendentes, a equipe não recebe o CPF e a data de nascimento e precisa pedir de novo na conversa.
+Consequência: enquanto o item 3 estiver pendente, a equipe não recebe o CPF e a data de nascimento e precisa pedir de novo na conversa.
 
 **Para validar:**
-1. Com o número do item 1 preenchido, fazer um pedido de teste no celular e conferir se a mensagem chega no WhatsApp certo.
+1. Fazer um pedido de teste no celular e conferir se a mensagem chega no WhatsApp certo.
 2. Com o item 3 ligado, conferir se CPF e data de nascimento chegam ao CRM.
 3. Decidir quem da equipe responde e em quanto tempo (o site promete atendimento todos os dias, das 9h às 18h, exceto feriados).
 
@@ -77,3 +73,4 @@ Consequência: enquanto os itens 1 e 3 estiverem pendentes, a equipe não recebe
 - **Moto e pesados:** não há tabela de referência nos documentos do consórcio. O site mostra "sai na simulação oficial" em vez de um valor.
 - **Comparativo com financiamento:** usa taxas supostas (1,9% ao mês para carro, 0,95% para imóvel). O site avisa que é hipótese. Trocar se a loja tiver taxas reais.
 - **Publicação:** o site ainda não tem endereço. Falta escolher hospedagem e domínio.
+- **Horário de atendimento:** o site diz 9h às 18h (documento de regras da loja). A configuração da IA do consórcio no CRM está de 9h às 19h, todos os dias. Confirmar qual vale.
