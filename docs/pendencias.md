@@ -4,32 +4,19 @@ Situação em 12/12/2026. O site funciona e está no branch `claude/beautiful-ma
 
 | Pendência | Situação |
 | --- | --- |
-| WhatsApp exclusivo do consórcio | Falta configurar |
-| CNPJ da 4F Motors | Falta preencher |
+| WhatsApp exclusivo do consórcio | Configurado, falta testar o recebimento |
+| CNPJ da 4F Motors | Preenchido |
 | Integração com o CRM | Falta confirmar em produção |
 | Política de privacidade | Falta detalhar |
 | Recebimento das propostas | Precisa validar |
 
 ## 1. WhatsApp exclusivo do consórcio
 
-**Situação:** falta configurar.
-
-- O campo `site.whatsapp` em `src/config.ts` está vazio.
-- Enquanto estiver vazio, todos os botões de WhatsApp abrem a conversa com a mensagem pronta, mas sem destinatário: a pessoa precisa escolher o contato sozinha.
-- O único número encontrado nos repositórios é o 55 11 2594-0518, que é o canal de venda de carros da loja. Ele aparece só na pergunta "Quero ver os carros da loja" e não recebe propostas de consórcio.
-
-**Para resolver:** informar o número do consórcio com DDI e DDD, só dígitos (exemplo: `5511999998888`), e preencher `site.whatsapp`.
+Configurado em `site.whatsapp`. O canal da loja continua separado em `site.whatsappLoja`. Falta testar a entrega de ponta a ponta.
 
 ## 2. CNPJ da 4F Motors
 
-**Situação:** falta preencher.
-
-- O campo `site.empresa.cnpj` em `src/config.ts` está vazio.
-- O rodapé mostra "CNPJ: A DEFINIR" em destaque até ser preenchido.
-- O CNPJ não está em nenhum dos repositórios consultados.
-- A administradora já está preenchida: Itaú Administradora de Consórcios Ltda., CNPJ 00.000.776/0001-01.
-
-**Para resolver:** informar o CNPJ e conferir se a razão social no rodapé deve ser "4F Motors" ou o nome completo da empresa.
+Preenchido em `site.empresa.cnpj`. O rodapé usa o nome 4F Motors. Confirmar a razão social para a política de privacidade.
 
 ## 3. Integração com o CRM
 
@@ -65,10 +52,10 @@ Como funciona hoje:
 - **CPF e data de nascimento não vão na mensagem do WhatsApp.** Eles só são enviados pelo caminho do CRM (item 3).
 - O site não guarda nada. Se a pessoa não tocar em "Enviar pelo WhatsApp" e o CRM não estiver ligado, o pedido se perde.
 
-Consequência: enquanto os itens 1 e 3 estiverem pendentes, a equipe não recebe o CPF e a data de nascimento e precisa pedir de novo na conversa.
+Consequência: enquanto o CRM estiver desconectado, a equipe não recebe o CPF e a data de nascimento e precisa pedir de novo na conversa.
 
 **Para validar:**
-1. Com o número do item 1 preenchido, fazer um pedido de teste no celular e conferir se a mensagem chega no WhatsApp certo.
+1. Fazer um pedido de teste no celular e conferir se a mensagem chega no WhatsApp certo.
 2. Com o item 3 ligado, conferir se CPF e data de nascimento chegam ao CRM.
 3. Decidir quem da equipe responde e em quanto tempo (o site promete atendimento todos os dias, das 9h às 18h, exceto feriados).
 
