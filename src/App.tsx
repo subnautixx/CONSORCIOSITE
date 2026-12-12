@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { categoriaPorId, type CategoriaId } from './config'
+import { categoriaPorId, type CategoriaId, type PlanoId } from './config'
 import { simular } from './lib/sim'
 import { linkWhatsApp, mensagemWhatsApp } from './lib/lead'
 import Header from './components/Header'
@@ -17,9 +17,11 @@ export default function App() {
   const cat = categoriaPorId(catId)
   const [credito, setCredito] = useState(cat.inicial)
   const [prazo, setPrazo] = useState(cat.prazoInicial)
+  const [planoId, setPlanoId] = useState<PlanoId>('reduzida')
   const [contratando, setContratando] = useState(false)
 
-  const sim = useMemo(() => simular(cat, credito, prazo), [cat, credito, prazo])
+  const plano = cat.planos.find((p) => p.id === planoId) ?? cat.planos[0] ?? null
+  const sim = useMemo(() => simular(cat, plano, credito, prazo), [cat, plano, credito, prazo])
   const whatsapp = linkWhatsApp(mensagemWhatsApp(cat, sim))
 
   function trocarCategoria(id: CategoriaId) {
@@ -35,11 +37,11 @@ export default function App() {
       <main>
         <Hero
           cat={cat} sim={sim} whatsapp={whatsapp}
-          onCategoria={trocarCategoria} onCredito={setCredito} onPrazo={setPrazo}
+          onCategoria={trocarCategoria} onCredito={setCredito} onPrazo={setPrazo} onPlano={setPlanoId}
           onContratar={() => setContratando(true)}
         />
-        <Assembleia sim={sim} />
-        <Comparativo cat={cat} sim={sim} />
+        <Assembleia prazo={sim.prazo} />
+        {!sim.semReferencia && <Comparativo cat={cat} sim={sim} />}
         <Seguranca />
         <Faq />
       </main>

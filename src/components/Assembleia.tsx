@@ -1,14 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { animate, useInView, useReducedMotion } from 'motion/react'
-import type { Simulacao } from '../lib/sim'
 import { embaralhar, mesesPorCota, POR_MES } from '../lib/sorteio'
 
 /**
  * Mostra o que "ser contemplado" quer dizer: um grupo, um mês por vez, cotas acendendo.
  * A cota da pessoa cai num mês diferente a cada sorteio, porque a data não pode ser prevista.
  */
-export default function Assembleia({ sim }: { sim: Simulacao }) {
-  const prazo = sim.prazo
+export default function Assembleia({ prazo }: { prazo: number }) {
   const cotas = prazo * POR_MES
   const voce = Math.floor(cotas * 0.37)
 
@@ -45,12 +43,13 @@ export default function Assembleia({ sim }: { sim: Simulacao }) {
               Você entra num grupo de pessoas que querem a mesma coisa. Todos pagam a parcela, e o dinheiro do mês compra o bem de alguns.
             </p>
             <p>
-              <strong className="text-papel">Por sorteio:</strong> toda cota em dia concorre, todo mês.{' '}
-              <strong className="text-papel">Por lance:</strong> quem antecipa mais parcelas passa na frente.
+              <strong className="text-papel">Por sorteio:</strong> toda cota com a parcela em dia concorre, e o número vem da Loteria
+              Federal. <strong className="text-papel">Por lance:</strong> ganha o maior percentual. Dá para usar dinheiro próprio, até 30%
+              da própria carta e, no imóvel, o FGTS. Você só paga o lance se for contemplado.
             </p>
             <p>
-              Contemplado, você recebe a <strong className="text-papel">carta de crédito</strong> e compra à vista. Depois, segue pagando as
-              parcelas até o fim do plano.
+              Contemplado, você recebe a <strong className="text-papel">carta de crédito</strong>, compra de qualquer vendedor e o Itaú
+              paga direto a ele. Depois, segue pagando as parcelas até o fim do plano.
             </p>
           </div>
         </div>
@@ -92,8 +91,8 @@ export default function Assembleia({ sim }: { sim: Simulacao }) {
               : <span className="text-papel/80">Sua cota ainda está concorrendo.</span>}
           </p>
           <p className="mt-4 text-sm text-papel/60">
-            Ilustração com um grupo de {cotas} cotas e duas contemplações por mês. Grupos reais variam, e ninguém pode prever ou
-            prometer o mês da sua contemplação.
+            Ilustração com um grupo de {cotas} cotas e duas contemplações por mês. Nos grupos reais, o número de contemplações varia
+            com o caixa do grupo. Até o fim, todos recebem a carta, mas ninguém pode prever ou prometer em que mês.
           </p>
         </div>
       </div>

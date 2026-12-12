@@ -2,8 +2,8 @@ import { site, type Categoria } from '../config'
 import { reais, reaisInteiro } from './format'
 import type { Simulacao } from './sim'
 
-export type Contato = { nome: string; cpf?: string; celular: string; email?: string; cidade?: string }
-export type Intencao = 'contratar' | 'consultor'
+export type Contato = { nome: string; celular: string; cidade?: string }
+export type Intencao = 'simulacao' | 'consultor'
 
 export function protocolo(agora = new Date()): string {
   const data = agora.toISOString().slice(2, 10).replace(/-/g, '')
@@ -13,13 +13,16 @@ export function protocolo(agora = new Date()): string {
 
 export function mensagemWhatsApp(cat: Categoria, sim: Simulacao, contato?: Contato, intencao: Intencao = 'consultor', prot?: string): string {
   const linhas = [
-    intencao === 'contratar' ? 'Olá! Quero fechar esta cota de consórcio:' : 'Olá! Fiz uma simulação de consórcio e quero falar com um consultor:',
+    intencao === 'simulacao'
+      ? 'Olá! Vim do site e quero a simulação oficial do consórcio:'
+      : 'Olá! Vim do site e quero tirar dúvidas sobre o consórcio:',
     '',
     `• Bem: ${cat.nome}`,
-    `• Crédito: ${reaisInteiro(sim.credito)}`,
-    `• Prazo: ${sim.prazo} meses`,
-    `• Parcela estimada: ${reais(sim.parcela)}`,
+    `• Carta: ${reaisInteiro(sim.credito)}`,
   ]
+  if (sim.plano) {
+    linhas.push(`• Prazo: ${sim.prazo} meses`, `• Plano: ${sim.plano.nome.toLowerCase()}`, `• Referência do site: ${reais(sim.parcela)} por mês`)
+  }
   if (contato) {
     linhas.push('', `Nome: ${contato.nome}`)
     if (contato.cidade) linhas.push(`Cidade: ${contato.cidade}`)
@@ -28,12 +31,12 @@ export function mensagemWhatsApp(cat: Categoria, sim: Simulacao, contato?: Conta
   return linhas.join('\n')
 }
 
-export function linkWhatsApp(texto: string): string {
-  const base = site.whatsapp ? `https://wa.me/${site.whatsapp}` : 'https://wa.me/'
+export function linkWhatsApp(texto: string, numero = site.whatsapp): string {
+  const base = numero ? `https://wa.me/${numero}` : 'https://wa.me/'
   return `${base}?text=${encodeURIComponent(texto)}`
 }
 
-/** Envia a proposta ao webhook, se houver um configurado. Nunca lança erro: o WhatsApp é o caminho de reserva. */
+/** Envia o pedido ao webhook, se houver um configurado. Nunca lança erro: o WhatsApp é o caminho de reserva. */
 export async function enviarLead(dados: Record<string, unknown>): Promise<boolean> {
   const url = import.meta.env.VITE_LEAD_WEBHOOK as string | undefined
   if (!url) return false
