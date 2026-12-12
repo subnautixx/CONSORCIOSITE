@@ -4,8 +4,7 @@ import { simular } from './lib/sim'
 import { linkWhatsApp, mensagemWhatsApp } from './lib/lead'
 import Header from './components/Header'
 import Hero from './components/Hero'
-import Categorias from './components/Categorias'
-import ComoFunciona from './components/ComoFunciona'
+import Assembleia from './components/Assembleia'
 import Comparativo from './components/Comparativo'
 import Seguranca from './components/Seguranca'
 import Faq from './components/Faq'
@@ -39,8 +38,7 @@ export default function App() {
           onCategoria={trocarCategoria} onCredito={setCredito} onPrazo={setPrazo}
           onContratar={() => setContratando(true)}
         />
-        <Categorias ativa={catId} onEscolher={(id) => { trocarCategoria(id); document.getElementById('simular')?.scrollIntoView() }} />
-        <ComoFunciona />
+        <Assembleia sim={sim} />
         <Comparativo cat={cat} sim={sim} />
         <Seguranca />
         <Faq />

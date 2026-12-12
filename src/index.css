@@ -46,7 +46,7 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border-radius
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-  min-height: 48px; padding: 0 1.25rem; border-radius: 999px;
+  min-height: 52px; padding: 0 1.5rem; border-radius: 10px;
   font-weight: 600; transition: background-color 0.15s, transform 0.1s; cursor: pointer;
 }
 .btn:active { transform: translateY(1px); }
@@ -58,7 +58,7 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border-radius
 .btn-linha:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
 
 .campo {
-  width: 100%; min-height: 48px; padding: 0 0.875rem; border-radius: 12px;
+  width: 100%; min-height: 48px; padding: 0 0.875rem; border-radius: 10px;
   border: 1.5px solid var(--color-linha); background: white; font-size: 1rem;
 }
 .campo:focus { outline: none; border-color: var(--color-mata); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-mata) 18%, transparent); }
@@ -70,3 +70,22 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border-radius
   html { scroll-behavior: auto; }
   .troca { animation: none; }
 }
+
+/* Frase-simulador: os controles fazem parte do texto. */
+.frase { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.035em; line-height: 1.12; font-size: clamp(2.25rem, 6.4vw, 5rem); }
+.lacuna {
+  position: relative; display: inline-flex; align-items: baseline; gap: 0.15em; white-space: nowrap;
+  color: var(--color-mata); border-bottom: 0.07em solid var(--color-ambar); cursor: pointer;
+  transition: background-color 0.15s;
+}
+.lacuna:hover, .lacuna:focus-within { background: color-mix(in srgb, var(--color-ambar) 22%, transparent); }
+.lacuna select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 1rem; }
+.lacuna input { font: inherit; letter-spacing: inherit; color: inherit; background: transparent; padding: 0; border: 0; outline: none; font-variant-numeric: tabular-nums; }
+.lacuna svg { width: 0.38em; height: 0.38em; flex: none; align-self: center; }
+input[type='range'].escuro::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--color-ambar) var(--p, 0%), color-mix(in srgb, var(--color-papel) 25%, transparent) var(--p, 0%));
+}
+input[type='range'].escuro::-moz-range-track { background: color-mix(in srgb, var(--color-papel) 25%, transparent); }
+input[type='range'].escuro::-moz-range-progress { background: var(--color-ambar); }
+input[type='range'].escuro::-webkit-slider-thumb { background: var(--color-papel); border-color: var(--color-ambar); }
+input[type='range'].escuro::-moz-range-thumb { background: var(--color-papel); border-color: var(--color-ambar); }

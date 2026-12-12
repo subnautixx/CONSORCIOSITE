@@ -56,3 +56,19 @@ describe('validação e máscaras', () => {
     expect(partesReais(1274.5)).toEqual(['1.274', '50'])
   })
 })
+
+import { embaralhar, mesesPorCota } from './sorteio'
+
+describe('sorteio ilustrativo', () => {
+  it('toda cota é contemplada uma vez, duas por mês, dentro do prazo', () => {
+    const prazo = 84
+    const meses = mesesPorCota(embaralhar(prazo * 2))
+    expect(meses).toHaveLength(168)
+    expect(Math.min(...meses)).toBe(1)
+    expect(Math.max(...meses)).toBe(prazo)
+    for (let m = 1; m <= prazo; m++) expect(meses.filter((x) => x === m)).toHaveLength(2)
+  })
+  it('embaralhar é uma permutação', () => {
+    expect([...embaralhar(50)].sort((a, b) => a - b)).toEqual(Array.from({ length: 50 }, (_, i) => i))
+  })
+})

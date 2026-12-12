@@ -65,7 +65,7 @@ export default function Contratar({ cat, sim, onFechar }: { cat: Categoria; sim:
     <dialog
       ref={dialogo} onClose={onFechar} aria-labelledby="t-contratar"
       onClick={(e) => e.target === dialogo.current && dialogo.current?.close()}
-      className="m-0 h-dvh max-h-none w-full max-w-none bg-papel text-tinta backdrop:bg-tinta/60 md:m-auto md:h-auto md:max-h-[92dvh] md:max-w-4xl md:rounded-[28px]"
+      className="m-0 h-dvh max-h-none w-full max-w-none bg-papel text-tinta backdrop:bg-tinta/60 md:m-auto md:h-auto md:max-h-[92dvh] md:max-w-4xl md:rounded-2xl"
     >
       <div className="grid md:grid-cols-[1fr_1.25fr]">
         <aside className="bg-tinta px-6 py-5 text-papel md:p-8">
@@ -103,7 +103,7 @@ export default function Contratar({ cat, sim, onFechar }: { cat: Categoria; sim:
                 {([['contratar', 'Fechar online', 'Envio meus dados e recebo o contrato'], ['consultor', 'Falar antes', 'Um consultor me chama no WhatsApp']] as const).map(([id, t, d]) => (
                   <button
                     key={id} type="button" role="radio" aria-checked={intencao === id} onClick={() => setIntencao(id)}
-                    className={`rounded-2xl border-[1.5px] p-3 text-left transition-colors ${intencao === id ? 'border-tinta bg-white' : 'border-linha hover:border-tinta'}`}
+                    className={`rounded-[10px] border-[1.5px] p-3 text-left transition-colors ${intencao === id ? 'border-tinta bg-white' : 'border-linha hover:border-tinta'}`}
                   >
                     <span className="block font-semibold">{t}</span>
                     <span className="block text-sm text-tinta-2">{d}</span>
