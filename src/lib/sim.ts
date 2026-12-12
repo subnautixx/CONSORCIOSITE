@@ -62,3 +62,29 @@ export function ajustarCredito(cat: Categoria, valor: number): number {
   const preso = Math.min(cat.max, Math.max(cat.min, valor))
   return Math.round(preso / cat.passo) * cat.passo
 }
+
+/** Limite inicial em centavos, usando a ponta superior da faixa de referência. */
+export function tetoInicial(sim: Simulacao) {
+  return Math.ceil((sim.faixa?.[1] ?? sim.parcela) * 100 - 1e-7)
+}
+
+export function porOrcamento(cat: Categoria, limite: number) {
+  const max = Math.min(cat.max, cat.maxReferencia ?? cat.max)
+  return cat.planos.flatMap(plano => cat.prazos.map(prazo => {
+    const calcular = (valor: number) => simular(cat, plano, valor, prazo)
+    const minimo = tetoInicial(calcular(cat.min))
+    const maximo = tetoInicial(calcular(max))
+    let resultado: Simulacao | null = null
+    // Avalia apenas as cartas da grade, sem arredondar o crédito para cima.
+    if (Number.isFinite(limite) && limite >= minimo) {
+      for (let valor = max; valor >= cat.min; valor -= cat.passo) {
+        const sim = calcular(valor)
+        if (tetoInicial(sim) <= limite) {
+          resultado = sim
+          break
+        }
+      }
+    }
+    return { plano, prazo, minimo, maximo, resultado }
+  }))
+}

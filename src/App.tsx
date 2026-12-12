@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { categoriaPorId, type CategoriaId, type PlanoId } from './config'
-import { simular } from './lib/sim'
+import { simular, porOrcamento } from './lib/sim'
 import { linkWhatsApp, mensagemWhatsApp } from './lib/lead'
 import Header from './components/Header'
 import Hero from './components/Hero'
@@ -20,12 +20,22 @@ export default function App() {
   const [planoId, setPlanoId] = useState<PlanoId>('reduzida')
   const [contratando, setContratando] = useState(false)
 
+  const [orcamento, setOrcamento] = useState<string | null>(null)
+  const opcoes = useMemo(() => orcamento === null ? null : porOrcamento(cat,
+    Math.round(Number(orcamento.replace(',', '.')) * 100)
+  ), [cat, orcamento])
+  const escolha = opcoes?.find(o => o.prazo === prazo && o.plano.id === planoId)?.resultado
+    ?? opcoes?.find(o => o.resultado)?.resultado
+  const semOpcao = !!opcoes && !escolha
   const plano = cat.planos.find((p) => p.id === planoId) ?? cat.planos[0] ?? null
-  const sim = useMemo(() => simular(cat, plano, credito, prazo), [cat, plano, credito, prazo])
-  const whatsapp = linkWhatsApp(mensagemWhatsApp(cat, sim))
+  const sim = escolha ?? simular(cat, plano, credito, prazo)
+  const whatsapp = linkWhatsApp(semOpcao
+    ? `Olá! Quero conhecer outras opções de consórcio para ${cat.artigo}.`
+    : mensagemWhatsApp(cat, sim))
 
   function trocarCategoria(id: CategoriaId) {
     const nova = categoriaPorId(id)
+    if (!nova.planos.length) setOrcamento(null)
     setCatId(id)
     setCredito(nova.inicial)
     setPrazo(nova.prazoInicial)
@@ -33,20 +43,28 @@ export default function App() {
 
   return (
     <>
-      <Header whatsapp={whatsapp} />
+      <Header whatsapp={whatsapp} comparar={!semOpcao && !sim.semReferencia} />
       <main>
         <Hero
           cat={cat} sim={sim} whatsapp={whatsapp}
+          orcamento={orcamento} opcoes={opcoes} onOrcamento={v => {
+            if (v === null && escolha?.plano) {
+              setCredito(escolha.credito)
+              setPlanoId(escolha.plano.id)
+              setPrazo(escolha.prazo)
+            }
+            setOrcamento(v)
+          }}
           onCategoria={trocarCategoria} onCredito={setCredito} onPrazo={setPrazo} onPlano={setPlanoId}
           onContratar={() => setContratando(true)}
         />
         <Assembleia prazo={sim.prazo} />
-        {!sim.semReferencia && <Comparativo cat={cat} sim={sim} />}
+        {!semOpcao && !sim.semReferencia && <Comparativo cat={cat} sim={sim} />}
         <Seguranca />
         <Faq />
       </main>
       <Footer />
-      <BarraMovel sim={sim} onContratar={() => setContratando(true)} />
+      {!semOpcao && <BarraMovel sim={sim} onContratar={() => setContratando(true)} />}
       {contratando && <Contratar cat={cat} sim={sim} onFechar={() => setContratando(false)} />}
     </>
   )
