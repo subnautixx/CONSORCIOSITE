@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { categorias, imagens, site, type Categoria, type CategoriaId, type PlanoId } from '../config'
-import { ajustarCredito, type Simulacao } from '../lib/sim'
+import { ajustarCredito, simular, type Simulacao } from '../lib/sim'
 import { partesReais, pct, reais, reaisInteiro, soDigitos } from '../lib/format'
-import { useValorAnimado } from '../lib/animado'
+import { motion, useReducedMotion } from 'motion/react'
 import { IconeWhats, Seta } from './Icones'
+
+const opcao = 'relative cursor-pointer rounded-lg border border-linha py-2 text-center text-sm sm:text-base hover:border-mata has-checked:bg-mata has-checked:text-papel has-checked:border-mata has-focus-visible:outline-2 has-focus-visible:outline-ambar has-focus-visible:outline-offset-2 motion-safe:transition-colors'
 
 type Props = {
   cat: Categoria
@@ -18,11 +20,13 @@ type Props = {
 
 export default function Hero({ cat, sim, whatsapp, onCategoria, onCredito, onPrazo, onPlano, onContratar }: Props) {
   // Texto do campo enquanto a pessoa digita; só vira valor válido ao sair do campo.
-  const [texto, setTexto] = useState(reaisInteiro(sim.credito))
-  useEffect(() => setTexto(reaisInteiro(sim.credito)), [sim.credito])
+  const [edicao, setEdicao] = useState<string | null>(null)
+  const texto = edicao ?? reaisInteiro(sim.credito)
 
-  const [inteiro, centavos] = partesReais(useValorAnimado(sim.parcela))
+  const [inteiro, centavos] = partesReais(sim.parcela)
   const progresso = ((sim.credito - cat.min) / (cat.max - cat.min)) * 100
+  const reduzir = useReducedMotion()
+  const angulo = (progresso / 100 - 0.5) * 64
   const imagem = imagens[cat.id]
   const plano = sim.plano
   const reduzida = !!plano && plano.fracao < 1
@@ -30,7 +34,7 @@ export default function Hero({ cat, sim, whatsapp, onCategoria, onCredito, onPra
   function confirmarTexto() {
     const v = ajustarCredito(cat, Number(soDigitos(texto)))
     onCredito(v)
-    setTexto(reaisInteiro(v))
+    setEdicao(null)
   }
 
   const linhas: [string, string][] = plano
@@ -49,13 +53,31 @@ export default function Hero({ cat, sim, whatsapp, onCategoria, onCredito, onPra
         <div className="flex items-center justify-between lg:block">
           <div>
             <p className="mb-2 text-xs font-bold uppercase tracking-widest text-folha">Consórcio Itaú com a {site.marca}</p>
-            <h1 className="text-3xl font-extrabold leading-none sm:text-5xl lg:text-7xl">
-              Planeje a compra de <span className="text-ambar">{cat.artigo}.</span>
+            <h1 className="text-3xl font-extrabold leading-none sm:text-5xl lg:text-[clamp(3.25rem,5.5vw,4.5rem)]">
+              Planeje a compra de <motion.span key={cat.id} className="block text-ambar"
+                initial={reduzir ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.32 }}>{cat.artigo}.</motion.span>
             </h1>
             <p className="mt-4 hidden max-w-md text-papel/80 lg:block">{cat.oQueCompra}</p>
           </div>
-          <img key={imagem} src={imagem} alt="" width="1200" height="800" fetchPriority="high"
-            className="troca w-[36%] shrink-0 sm:max-w-60 lg:mt-6 lg:w-full lg:max-w-none" />
+          <div className="relative isolate w-[36%] shrink-0 sm:max-w-60 lg:mt-4 lg:w-full lg:max-w-none">
+            <svg aria-hidden="true" viewBox="0 0 500 375" className="absolute inset-0 -z-10 w-full text-ambar">
+              <path d="M144 72 A200 200 0 0 1 356 72" fill="none" stroke="currentColor" strokeDasharray="2 6" />
+              <motion.g style={{ transformBox: 'view-box', originX: '250px', originY: '242px' }}
+                initial={reduzir ? false : { rotate: -32 }} animate={{ rotate: angulo }}
+                transition={reduzir ? { duration: 0 } : { type: 'spring', stiffness: 160, damping: 24 }}>
+                <circle cx="250" cy="42" r="25" fill="currentColor" />
+                <circle cx="250" cy="42" r="32" fill="none" stroke="currentColor" opacity=".5" />
+              </motion.g>
+            </svg>
+            <img key={imagem} src={imagem} alt="" width="1200" height="800" fetchPriority="high"
+              className="w-full pt-[8%]" onLoad={event => {
+                if (!reduzir) event.currentTarget.animate(
+                  { clipPath: ['circle(0% at 50% 85%)', 'circle(110% at 50% 85%)'] },
+                  { duration: 580, easing: 'cubic-bezier(.25,.75,.25,1)' },
+                )
+              }} />
+          </div>
         </div>
 
         <div className="min-w-0 rounded-3xl bg-papel p-4 text-tinta shadow-xl sm:p-8">
@@ -63,8 +85,13 @@ export default function Hero({ cat, sim, whatsapp, onCategoria, onCredito, onPra
             {categorias.map(c => (
               <button key={c.id} type="button" aria-pressed={cat.id === c.id}
                 onClick={() => c.id !== cat.id && onCategoria(c.id)}
-                className="min-h-11 cursor-pointer rounded-lg text-[13px] font-semibold hover:underline aria-pressed:bg-mata aria-pressed:text-papel sm:text-base">
+                className="relative min-h-11 cursor-pointer rounded-lg text-[13px] font-semibold hover:underline aria-pressed:bg-mata aria-pressed:text-papel sm:text-base">
                 {c.nome}
+                {c.id === cat.id && (
+                  <motion.span layoutId={reduzir ? undefined : 'categoria-ativa'} aria-hidden="true"
+                    className="absolute inset-x-3 bottom-0 h-[3px] bg-ambar"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }} />
+                )}
               </button>
             ))}
           </div>
@@ -72,7 +99,7 @@ export default function Hero({ cat, sim, whatsapp, onCategoria, onCredito, onPra
             Valor da carta
             <input inputMode="numeric" autoComplete="off" value={texto} maxLength={14}
               className="num w-[9em] max-w-full border-b-2 border-ambar text-right text-xl font-bold text-mata sm:text-2xl"
-              onChange={e => setTexto(soDigitos(e.target.value))} onBlur={confirmarTexto} onFocus={e => e.target.select()}
+              onChange={e => setEdicao(soDigitos(e.target.value))} onBlur={confirmarTexto} onFocus={e => e.target.select()}
               onKeyDown={e => e.key === 'Enter' && e.currentTarget.blur()} />
           </label>
           <input className="mt-2" type="range" aria-label="Ajustar o valor da carta" aria-valuetext={reaisInteiro(sim.credito)}
@@ -85,26 +112,39 @@ export default function Hero({ cat, sim, whatsapp, onCategoria, onCredito, onPra
 
           {plano ? (
             <>
-              <div className="my-4 flex items-center justify-between font-semibold">
-                <label htmlFor="prazo">Prazo</label>
-                {cat.prazos.length > 1 ? (
-                  <select id="prazo" className="min-h-11 cursor-pointer rounded-lg border border-linha bg-white px-3"
-                    value={sim.prazo} onChange={e => onPrazo(Number(e.target.value))}>
-                    {cat.prazos.map(p => <option key={p} value={p}>{p} meses</option>)}
-                  </select>
-                ) : (
-                  <span id="prazo" className="num">{sim.prazo} meses</span>
-                )}
-              </div>
+              {cat.prazos.length > 1 ? (
+                <fieldset className="my-4">
+                  <legend className="mb-2 font-semibold">
+                    {reduzida ? 'Parcela estimada até a contemplação' : 'Parcela mensal estimada'}
+                  </legend>
+                  <div className="grid grid-cols-2 gap-2">
+                    {cat.prazos.map(p => (
+                      <label key={p} className={opcao}>
+                        <input className="sr-only" type="radio" name="prazo" value={p}
+                          checked={p === sim.prazo} onChange={() => onPrazo(p)} />
+                        {p} meses
+                        <span className="num block font-bold">{reais(simular(cat, plano, sim.credito, p).parcela)}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              ) : (
+                <p className="my-4 flex justify-between font-semibold">Prazo <span>{sim.prazo} meses</span></p>
+              )}
               {cat.planos.length > 1 && (
-                <div role="radiogroup" aria-label="Plano" className="mb-4 grid grid-cols-2 rounded-xl bg-papel-2 p-1">
-                  {cat.planos.map(p => (
-                    <button key={p.id} type="button" role="radio" aria-checked={p.id === plano.id} onClick={() => onPlano(p.id)}
-                      className="min-h-11 cursor-pointer rounded-lg text-sm font-semibold hover:underline aria-checked:bg-tinta aria-checked:text-papel sm:text-base">
-                      {p.nome}
-                    </button>
-                  ))}
-                </div>
+                <fieldset className="mb-4">
+                  <legend className="mb-2 font-semibold">Parcela inicial estimada</legend>
+                  <div className="grid grid-cols-2 gap-2">
+                    {cat.planos.map(p => (
+                      <label key={p.id} className={opcao}>
+                        <input className="sr-only" type="radio" name="plano" value={p.id}
+                          checked={p.id === plano.id} onChange={() => onPlano(p.id)} />
+                        {p.nome}
+                        <span className="num block font-bold">{reais(simular(cat, p, sim.credito, sim.prazo).parcela)}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
               )}
               <div className="border-t border-linha pt-4">
                 <p className="text-tinta-2">{reduzida ? 'Até ser contemplado, você paga perto de' : 'Sua parcela fica perto de'}</p>
