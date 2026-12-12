@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { categoriaPorId } from '../config'
-import { ajustarCredito, parcelaPrice, simular } from './sim'
+import { ajustarCredito, parcelaPrice, porOrcamento, tetoInicial, simular } from './sim'
 import { cpfValido, celularValido, nomeValido, nascimentoValido } from './valida'
 import { mascaraCpf, mascaraCelular, partesReais } from './format'
 
@@ -98,5 +98,41 @@ describe('sorteio ilustrativo', () => {
   })
   it('embaralhar é uma permutação', () => {
     expect([...embaralhar(50)].sort((a, b) => a - b)).toEqual(Array.from({ length: 50 }, (_, i) => i))
+  })
+})
+
+describe('simulação pelo orçamento inicial em centavos', () => {
+  it('usa o teto da faixa e não a média', () => {
+    expect(porOrcamento(carro, 68_799)[1].resultado?.credito).toBe(95_000)
+    expect(porOrcamento(carro, 68_800)[1].resultado?.credito).toBe(100_000)
+  })
+
+  it('não oferece crédito abaixo do mínimo e respeita o máximo da tabela', () => {
+    expect(porOrcamento(carro, 48_159).every(o => !o.resultado)).toBe(true)
+    expect(porOrcamento(carro, 48_160)[1].resultado?.credito).toBe(70_000)
+    expect(porOrcamento(carro, 999_999).every(o => o.resultado?.credito === 210_000)).toBe(true)
+  })
+
+  it('compara parcela cheia e reduzida de imóvel', () => {
+    expect(porOrcamento(imovel, 100_000).map(o => o.resultado?.credito)).toEqual([250_000, 180_000])
+  })
+
+  it('não estima sem referência', () => {
+    expect(porOrcamento(categoriaPorId('moto'), 100_000)).toEqual([])
+    expect(porOrcamento(categoriaPorId('pesados'), 100_000)).toEqual([])
+  })
+
+  it('encontra a maior carta da grade em cada limite', () => {
+    for (const cat of [carro, imovel]) {
+      for (let valor = cat.min; valor <= (cat.maxReferencia ?? cat.max); valor += cat.passo) {
+        for (const o of porOrcamento(cat, 0)) {
+          const teto = tetoInicial(simular(cat, o.plano, valor, o.prazo))
+          const buscar = (limite: number) => porOrcamento(cat, limite)
+            .find(item => item.plano === o.plano && item.prazo === o.prazo)?.resultado?.credito
+          expect(buscar(teto)).toBe(valor)
+          expect(buscar(teto - 1) ?? 0).toBeLessThan(valor)
+        }
+      }
+    }
   })
 })

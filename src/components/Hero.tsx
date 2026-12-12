@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { categorias, imagens, site, type Categoria, type CategoriaId, type PlanoId } from '../config'
-import { ajustarCredito, simular, type Simulacao } from '../lib/sim'
+import { ajustarCredito, simular, tetoInicial, type porOrcamento, type Simulacao } from '../lib/sim'
 import { partesReais, pct, reais, reaisInteiro, soDigitos } from '../lib/format'
 import { motion, useReducedMotion } from 'motion/react'
 import { IconeWhats, Seta } from './Icones'
@@ -10,6 +10,9 @@ const opcao = 'relative cursor-pointer rounded-lg border border-linha py-2 text-
 type Props = {
   cat: Categoria
   sim: Simulacao
+  orcamento: string | null
+  opcoes: ReturnType<typeof porOrcamento> | null
+  onOrcamento: (valor: string | null) => void
   whatsapp: string
   onCategoria: (id: CategoriaId) => void
   onCredito: (v: number) => void
@@ -18,13 +21,17 @@ type Props = {
   onContratar: () => void
 }
 
-export default function Hero({ cat, sim, whatsapp, onCategoria, onCredito, onPrazo, onPlano, onContratar }: Props) {
+export default function Hero({ cat, sim, orcamento, opcoes, onOrcamento, whatsapp, onCategoria, onCredito, onPrazo, onPlano, onContratar }: Props) {
   // Texto do campo enquanto a pessoa digita; só vira valor válido ao sair do campo.
   const [edicao, setEdicao] = useState<string | null>(null)
   const texto = edicao ?? reaisInteiro(sim.credito)
 
   const [inteiro, centavos] = partesReais(sim.parcela)
-  const progresso = ((sim.credito - cat.min) / (cat.max - cat.min)) * 100
+  const semOpcao = !!opcoes && !opcoes.some(o => o.resultado)
+  const minimo = Math.min(...(opcoes ?? []).map(o => o.minimo))
+  const maximo = Math.max(...(opcoes ?? []).map(o => o.maximo))
+  const limite = Math.round(Number(orcamento?.replace(',', '.') || 0) * 100)
+  const progresso = opcoes ? Math.min(limite / maximo, 1) * 100 : ((sim.credito - cat.min) / (cat.max - cat.min)) * 100
   const reduzir = useReducedMotion()
   const angulo = (progresso / 100 - 0.5) * 64
   const imagem = imagens[cat.id]
@@ -95,24 +102,93 @@ export default function Hero({ cat, sim, whatsapp, onCategoria, onCredito, onPra
               </button>
             ))}
           </div>
-          <label className="mt-5 flex flex-wrap items-center justify-between gap-1 font-semibold">
-            Valor da carta
-            <input inputMode="numeric" autoComplete="off" value={texto} maxLength={14}
-              className="num w-[9em] max-w-full border-b-2 border-ambar text-right text-xl font-bold text-mata sm:text-2xl"
-              onChange={e => setEdicao(soDigitos(e.target.value))} onBlur={confirmarTexto} onFocus={e => e.target.select()}
-              onKeyDown={e => e.key === 'Enter' && e.currentTarget.blur()} />
-          </label>
-          <input className="mt-2" type="range" aria-label="Ajustar o valor da carta" aria-valuetext={reaisInteiro(sim.credito)}
-            min={cat.min} max={cat.max} step={cat.passo} value={sim.credito}
-            onChange={e => onCredito(Number(e.target.value))} style={{ '--p': `${progresso}%` } as React.CSSProperties} />
-          <div className="flex justify-between text-sm text-tinta-2">
-            <span>{reaisInteiro(cat.min)}</span><span>{reaisInteiro(cat.max)}</span>
-          </div>
+          {plano && (
+            <div role="group" aria-label="Simular por" className="mt-3 flex border-b border-linha">
+              {['Por carta', 'Por parcela'].map((nome, i) => (
+                <button key={nome} type="button" aria-pressed={i === Number(!!opcoes)}
+                  className="min-h-11 flex-1 cursor-pointer border-b-2 border-transparent font-semibold text-tinta-2 aria-pressed:border-ambar aria-pressed:text-mata"
+                  onClick={() => {
+                    if (i === Number(!!opcoes)) return
+                    onOrcamento(i ? (tetoInicial(sim) / 100).toFixed(2).replace('.', ',') : null)
+                  }}>{nome}</button>
+              ))}
+            </div>
+          )}
+          {opcoes ? (
+            <div className="mt-4">
+              <label className="flex flex-wrap items-center justify-between gap-1 font-semibold">
+                Meu limite mensal inicial
+                <span className="num border-b-2 border-ambar text-xl font-bold text-mata">R$
+                  <input inputMode="decimal" value={orcamento ?? ''} placeholder="0,00"
+                    className="w-[7em] text-right" onFocus={e => e.target.select()}
+                    onBlur={() => onOrcamento((limite / 100).toFixed(2).replace('.', ','))}
+                    onChange={e => {
+                      const entrada = e.target.value.replace(/^R\$\s*/, '')
+                      const valor = entrada.includes(',') ? entrada.replace(/\./g, '') : entrada.replace(/^(\d{1,3})\.(\d{3})$/, '$1$2').replace('.', ',')
+                      if (/^\d{0,6}(,\d{0,2})?$/.test(valor)) onOrcamento(valor)
+                    }} />
+                </span>
+              </label>
+              <input type="range" className="mt-2" aria-label="Ajustar orçamento mensal"
+                min={0} max={maximo} step={1} value={Math.min(limite, maximo)}
+                aria-valuetext={reais(Math.min(limite, maximo) / 100)}
+                style={{ '--p': `${progresso}%` } as React.CSSProperties}
+                onChange={e => onOrcamento((Number(e.target.value) / 100).toFixed(2).replace('.', ','))} />
+              <div className="flex justify-between text-sm text-tinta-2">
+                <span>R$ 0</span><span>{reais(maximo / 100)}</span>
+              </div>
+              <p className="mt-2 text-sm text-tinta-2">
+                {cat.maxReferencia && <>Cartas de até {reaisInteiro(cat.maxReferencia)}. Usamos o maior valor da faixa inicial. </>}
+                O limite vale para a primeira parcela. As seguintes podem aumentar.
+              </p>
+            </div>
+          ) : (
+            <>
+              <label className="mt-5 flex flex-wrap items-center justify-between gap-1 font-semibold">
+                Valor da carta
+                <input inputMode="numeric" autoComplete="off" value={texto} maxLength={14}
+                  className="num w-[9em] max-w-full border-b-2 border-ambar text-right text-xl font-bold text-mata sm:text-2xl"
+                  onChange={e => setEdicao(soDigitos(e.target.value))} onBlur={confirmarTexto} onFocus={e => e.target.select()}
+                  onKeyDown={e => e.key === 'Enter' && e.currentTarget.blur()} />
+              </label>
+              <input className="mt-2" type="range" aria-label="Ajustar o valor da carta" aria-valuetext={reaisInteiro(sim.credito)}
+                min={cat.min} max={cat.max} step={cat.passo} value={sim.credito}
+                onChange={e => onCredito(Number(e.target.value))} style={{ '--p': `${progresso}%` } as React.CSSProperties} />
+              <div className="flex justify-between text-sm text-tinta-2">
+                <span>{reaisInteiro(cat.min)}</span><span>{reaisInteiro(cat.max)}</span>
+              </div>
+            </>
+          )}
           <p className="mt-2 text-sm text-tinta-2 lg:hidden">{cat.oQueCompra}</p>
 
-          {plano ? (
+          {semOpcao ? (
+            <div className="my-4 border-l-4 border-ambar pl-3" role="status">
+              <p className="font-semibold">Nenhuma carta cabe nesse limite inicial.</p>
+              <button type="button" className="min-h-11 cursor-pointer text-left font-semibold text-mata underline"
+                onClick={() => onOrcamento((minimo / 100).toFixed(2).replace('.', ','))}>
+                Simular com o mínimo de {reais(minimo / 100)}
+              </button>
+            </div>
+          ) : plano ? (
             <>
-              {cat.prazos.length > 1 ? (
+              {opcoes ? (
+                <fieldset className="my-4">
+                  <legend className="mb-2 font-semibold">Maior carta estimada por opção</legend>
+                  <div className="grid grid-cols-2 gap-2">
+                    {opcoes.map(o => (
+                      <label key={o.plano.id + o.prazo} className={opcao + ' has-disabled:cursor-default has-disabled:text-tinta-2'}>
+                        <input className="sr-only" type="radio" name="opcao" disabled={!o.resultado}
+                          checked={o.resultado === sim} onChange={() => { onPlano(o.plano.id); onPrazo(o.prazo) }} />
+                        {cat.planos.length > 1 ? o.plano.nome : `${o.prazo} meses`}
+                        <span className="num block font-bold">
+                          {o.resultado ? reaisInteiro(o.resultado.credito) : `Mín. ${reais(o.minimo / 100)}/mês`}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                  {cat.prazos.length === 1 && <p className="mt-2 text-sm">Prazo de {sim.prazo} meses</p>}
+                </fieldset>
+              ) : cat.prazos.length > 1 ? (
                 <fieldset className="my-4">
                   <legend className="mb-2 font-semibold">
                     {reduzida ? 'Parcela estimada até a contemplação' : 'Parcela mensal estimada'}
@@ -131,7 +207,7 @@ export default function Hero({ cat, sim, whatsapp, onCategoria, onCredito, onPra
               ) : (
                 <p className="my-4 flex justify-between font-semibold">Prazo <span>{sim.prazo} meses</span></p>
               )}
-              {cat.planos.length > 1 && (
+              {!opcoes && cat.planos.length > 1 && (
                 <fieldset className="mb-4">
                   <legend className="mb-2 font-semibold">Parcela inicial estimada</legend>
                   <div className="grid grid-cols-2 gap-2">
@@ -147,9 +223,17 @@ export default function Hero({ cat, sim, whatsapp, onCategoria, onCredito, onPra
                 </fieldset>
               )}
               <div className="border-t border-linha pt-4">
+                {opcoes && (
+                  <div aria-hidden="true">
+                    <p className="text-tinta-2">Crédito estimado em {sim.prazo} meses</p>
+                    <p className="num text-[clamp(2rem,9vw,3.25rem)] font-extrabold leading-tight text-mata">
+                      {reaisInteiro(sim.credito)}
+                    </p>
+                  </div>
+                )}
                 <p className="text-tinta-2">{reduzida ? 'Até ser contemplado, você paga perto de' : 'Sua parcela fica perto de'}</p>
-                <p aria-live="polite" className="sr-only">{reais(sim.parcela)} por mês</p>
-                <p aria-hidden="true" className="num text-[clamp(2rem,10vw,4rem)] font-extrabold leading-tight text-mata">
+                <p aria-live="polite" className="sr-only">{opcoes && `Carta de ${reaisInteiro(sim.credito)}, `}{reais(sim.parcela)} por mês</p>
+                <p aria-hidden="true" className={`num font-extrabold leading-tight text-mata ${opcoes ? 'text-2xl' : 'text-[clamp(2rem,10vw,4rem)]'}`}>
                   <span className="text-[0.55em]">R$ </span>{inteiro}<span className="text-[0.55em]">,{centavos}</span>
                 </p>
                 <p className="text-sm text-tinta-2">
@@ -185,7 +269,7 @@ export default function Hero({ cat, sim, whatsapp, onCategoria, onCredito, onPra
           )}
 
           <div className="mt-5 flex flex-col gap-2 sm:flex-row lg:flex-col xl:flex-row">
-            <button type="button" onClick={onContratar} className="btn px-3 btn-ambar flex-[1.4] whitespace-nowrap text-base">Pedir simulação oficial <Seta /></button>
+            {!semOpcao && <button type="button" onClick={onContratar} className="btn px-3 btn-ambar flex-[1.4] whitespace-nowrap text-base">Pedir simulação oficial <Seta /></button>}
             <a href={whatsapp} target="_blank" rel="noreferrer" className="btn px-3 btn-linha flex-1 text-base"><IconeWhats /> Tirar dúvidas</a>
           </div>
           <p className="mt-3 text-sm text-tinta-2">

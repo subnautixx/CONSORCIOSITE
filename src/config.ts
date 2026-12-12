@@ -39,6 +39,7 @@ export type Categoria = {
   /** Faixa do simulador. Sem `planos`, não há tabela de referência: a parcela só sai na simulação oficial. */
   min: number
   max: number
+  maxReferencia?: number
   passo: number
   inicial: number
   prazos: number[]
@@ -58,7 +59,7 @@ export const categorias: Categoria[] = [
   {
     id: 'carro', nome: 'Carro', artigo: 'um carro',
     oQueCompra: 'Carro de passeio, utilitário ou elétrico, 0 km ou usado com até 8 anos, de qualquer loja ou particular.',
-    min: 70_000, max: 300_000, passo: 5_000, inicial: 100_000,
+    min: 70_000, max: 300_000, maxReferencia: 210_000, passo: 5_000, inicial: 100_000,
     prazos: [80, 100], prazoInicial: 100,
     // Tabela da campanha de parcela reduzida em 50% (atualizada em 26/11), cartas de R$ 70 mil a R$ 210 mil,
     // 77 a 100 meses. A parcela reduzida ficou entre 0,657 e 0,688 da carta dividida pelo prazo, com seguro.
