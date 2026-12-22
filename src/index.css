@@ -16,12 +16,13 @@
   --color-folha: #9fd6b4;
   --color-ambar: #f5a524;
   --color-ambar-2: #e08e0b;
+  --color-noite: #07130e;
 }
 
 html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
 body {
-  background: var(--color-papel);
-  color: var(--color-tinta);
+  background: var(--color-noite);
+  color: var(--color-papel);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
@@ -68,20 +69,33 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border-radius
 .troca { animation: sobe 0.25s ease-out; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .troca { animation: none; }
+  .troca, .folha[open] { animation: none; }
 }
 
 /* Frase-simulador: os controles fazem parte do texto. */
-.frase { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.035em; line-height: 1.12; font-size: clamp(2.25rem, 6.4vw, 5rem); }
+.frase { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.025em; line-height: 1.35; font-size: clamp(1.45rem, 2.5vw, 2.15rem); }
 .lacuna {
-  position: relative; display: inline-flex; align-items: baseline; gap: 0.15em; white-space: nowrap;
-  color: var(--color-mata); border-bottom: 0.07em solid var(--color-ambar); cursor: pointer;
-  transition: background-color 0.15s;
+  display: inline; color: var(--color-ambar); cursor: pointer; white-space: nowrap;
+  border-bottom: 2px solid color-mix(in srgb, var(--color-ambar) 45%, transparent); transition: border-color 0.15s, background-color 0.15s;
 }
-.lacuna:hover, .lacuna:focus-within { background: color-mix(in srgb, var(--color-ambar) 22%, transparent); }
-.lacuna select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 1rem; }
-.lacuna input { font: inherit; letter-spacing: inherit; color: inherit; background: transparent; padding: 0; border: 0; outline: none; font-variant-numeric: tabular-nums; }
-.lacuna svg { width: 0.38em; height: 0.38em; flex: none; align-self: center; }
+.lacuna:hover, .lacuna[aria-expanded='true'] { border-color: var(--color-ambar); background: color-mix(in srgb, var(--color-ambar) 14%, transparent); }
+
+/* Folha com as opções de uma parte da frase: sobe da base no celular, fica acima da frase no computador. */
+.folha { position: fixed; inset: auto 0 0 0; margin: 0; width: 100%; max-width: none; max-height: 82dvh; border-radius: 20px 20px 0 0; background: var(--color-papel); color: var(--color-tinta); overflow: auto; }
+.folha::backdrop { background: linear-gradient(to top, rgb(7 19 14 / 0.75), rgb(7 19 14 / 0.1)); }
+.folha[open] { animation: folha 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes folha { from { transform: translateY(24px); opacity: 0; } }
+@media (min-width: 1024px) {
+  .folha { inset: auto auto 2rem max(2rem, calc((100vw - 80rem) / 2)); width: 30rem; border-radius: 16px; max-height: calc(100dvh - 7rem); }
+}
+
+/* Texto sobre o cenário: um degradê segura o contraste sem virar cartão. */
+.sobre-cena { position: relative; }
+.sobre-cena > .veu { position: absolute; inset: 0; pointer-events: none; }
+/* No celular o escuro acompanha o texto, e a cena fica livre acima dele. */
+@media (max-width: 1023px) {
+  .base { padding-top: 5.5rem; background: linear-gradient(to bottom, transparent, rgb(7 19 14 / 0.86) 5.5rem, rgb(7 19 14 / 0.95)); }
+}
 input[type='range'].escuro::-webkit-slider-runnable-track {
   background: linear-gradient(to right, var(--color-ambar) var(--p, 0%), color-mix(in srgb, var(--color-papel) 25%, transparent) var(--p, 0%));
 }

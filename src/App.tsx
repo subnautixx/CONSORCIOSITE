@@ -1,10 +1,17 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { categoriaPorId, type CategoriaId, type PlanoId } from './config'
+import { bemPara, type BemId } from './capa/bens'
+import { useGalpao } from './capa/useGalpao'
+import { embaralhar, mesesPorCota, POR_MES } from './lib/sorteio'
 import { simular, porOrcamento } from './lib/sim'
 import { linkWhatsApp, mensagemWhatsApp } from './lib/lead'
 import Header from './components/Header'
-import Hero from './components/Hero'
-import Assembleia from './components/Assembleia'
+import Abertura from './components/Abertura'
+import Historia from './components/Historia'
+import Sorteio from './components/Sorteio'
+import Parcela from './components/Parcela'
+import Caminho from './components/Caminho'
+import Final from './components/Final'
 import Comparativo from './components/Comparativo'
 import Seguranca from './components/Seguranca'
 import Faq from './components/Faq'
@@ -33,6 +40,33 @@ export default function App() {
     ? `Olá! Quero conhecer outras opções de consórcio para ${cat.artigo}.`
     : mensagemWhatsApp(cat, sim))
 
+  // O bem debaixo da capa acompanha o valor, até a pessoa escolher uma carroceria.
+  const [carroceria, setCarroceria] = useState<BemId | null>(null)
+  const bem = cat.id === 'carro' && carroceria ? carroceria : bemPara(cat.id, sim.credito)
+  const { tela, galpao, estado, pronto, falhou, parado } = useGalpao()
+  const [semCena, setSemCena] = useState(false)
+  const capa = falhou ? (semCena ? 'livre' as const : 'coberto' as const) : estado
+  const alternarCapa = () => { if (falhou) setSemCena((v) => !v); else if (estado === 'coberto') galpao?.puxar(); else galpao?.cobrir() }
+
+  useEffect(() => { const t = setTimeout(() => galpao?.bem(bem), galpao && !pronto ? 0 : 180); return () => clearTimeout(t) }, [galpao, bem])
+  useEffect(() => { if (!sim.semReferencia) galpao?.contas(sim.totalConsorcio, sim.credito, sim.financiamento.total) }, [galpao, sim])
+  // Grupo da história: a cota da pessoa só sai no fim, para as outras irem na frente.
+  useEffect(() => {
+    if (!galpao) return
+    const cotas = sim.prazo * POR_MES, voce = Math.floor(cotas * 0.37), m = mesesPorCota(embaralhar(cotas))
+    m[voce] = sim.prazo
+    galpao.sortear(m, voce)
+  }, [galpao, sim.prazo])
+  const [andando, setAndando] = useState(false)
+  useEffect(() => {
+    if (!galpao || !andando) return
+    let mes = parado ? 24 : 0
+    galpao.mes(mes)
+    if (parado) return
+    const t = setInterval(() => galpao.mes(mes = Math.min(mes + 1, 30)), 850)
+    return () => clearInterval(t)
+  }, [galpao, andando, parado])
+
   function trocarCategoria(id: CategoriaId) {
     const nova = categoriaPorId(id)
     if (!nova.planos.length) setOrcamento(null)
@@ -44,9 +78,10 @@ export default function App() {
   return (
     <>
       <Header whatsapp={whatsapp} comparar={!semOpcao && !sim.semReferencia} />
-      <main>
-        <Hero
-          cat={cat} sim={sim} whatsapp={whatsapp}
+      <canvas ref={tela} aria-hidden="true" className={`fixed inset-0 h-lvh w-full transition-opacity duration-700 ${pronto && !falhou ? '' : 'opacity-0'}`} />
+      <main className="relative">
+        <Abertura
+          cat={cat} sim={sim} whatsapp={whatsapp} bem={bem} estado={capa} falhou={falhou}
           orcamento={orcamento} opcoes={opcoes} onOrcamento={v => {
             if (v === null && escolha?.plano) {
               setCredito(escolha.credito)
@@ -55,13 +90,17 @@ export default function App() {
             }
             setOrcamento(v)
           }}
-          onCategoria={trocarCategoria} onCredito={setCredito} onPrazo={setPrazo} onPlano={setPlanoId}
-          onContratar={() => setContratando(true)}
+          onCategoria={trocarCategoria} onCredito={v => { setCarroceria(null); setCredito(v) }} onPrazo={setPrazo} onPlano={setPlanoId}
+          onCarroceria={setCarroceria} onCapa={alternarCapa} onContratar={() => setContratando(true)}
         />
-        <Assembleia prazo={sim.prazo} />
-        {!semOpcao && !sim.semReferencia && <Comparativo cat={cat} sim={sim} />}
+        <Historia cat={cat} sim={sim} bem={bem} falhou={falhou} onMeses={setAndando} />
+        <Sorteio prazo={sim.prazo} galpao={galpao} falhou={falhou} parado={parado} />
+        <Parcela cat={cat} sim={sim} />
+        {!semOpcao && !sim.semReferencia && <Comparativo cat={cat} sim={sim} falhou={falhou} />}
+        <Caminho />
         <Seguranca />
         <Faq />
+        <Final cat={cat} sim={sim} bem={bem} estado={capa} falhou={falhou} whatsapp={whatsapp} onCapa={alternarCapa} onContratar={() => setContratando(true)} />
       </main>
       <Footer />
       {!semOpcao && <BarraMovel sim={sim} onContratar={() => setContratando(true)} />}

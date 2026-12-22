@@ -14,9 +14,8 @@ npm run build    # gera dist/
 Tudo que é do negócio está em `src/config.ts`:
 
 - `site.whatsapp`: número que recebe as propostas (só dígitos, com 55).
-- `site.administradora` e `site.empresa`: a administradora (Itaú) já está preenchida. Falta o CNPJ da 4F Motors; o rodapé mostra "A DEFINIR" enquanto estiver vazio.
+- `site.administradora` e `site.empresa`: a administradora (Itaú) e o CNPJ da 4F Motors já estão preenchidos.
 - `categorias`: faixas de crédito, prazos e fatores de parcela. Carro e imóvel usam as tabelas de referência do Consórcio Itaú; moto e pesados não têm tabela e mostram "sai na simulação oficial". Referência não é oferta: o valor exato sai no portal do Itaú.
-- `imagens`: imagem de reserva do topo, usada só quando o navegador não tem 3D (arquivos em `public/img`). Os pedidos de imagem estão em `docs/imagens.md`.
 
 ## Para onde vai a proposta
 
@@ -25,12 +24,17 @@ Se `VITE_LEAD_WEBHOOK` estiver definido (veja `.env.example`), a proposta també
 
 O site não cobra nada: contrato e boleto são emitidos pela administradora.
 
-## Cenas 3D
+## A capa (3D)
 
-Ficam em `src/tresd` (Three.js) e só carregam quando chegam perto da tela.
+Fica em `src/capa` (Three.js) e carrega depois que o texto e o simulador já funcionam.
 
-- `palco.ts` + `modelos.ts`: o prato giratório do topo. O modelo muda com a categoria e com o valor da carta (`NIVEIS`).
-- `grupo.ts`: o grupo como tabuleiro de cartas; cada contemplada fica de pé.
-- `cena.ts`: luz, sombra e o laço de desenho, que para quando nada se mexe e baixa a qualidade em aparelho lento.
+- `galpao.ts`: cenário, câmera que segue a rolagem, gesto de puxar e qualidade que baixa em aparelho lento. Cada trecho da página com `data-cena` aponta para uma vista em `POSES`.
+- `pano.ts` + `trabalhador.ts`: física do tecido, num processo separado para não travar a página.
+- `grupo.ts`: as centenas de capas do grupo. A âmbar é sempre a da pessoa.
+- `bens.ts`: qual bem aparece para cada categoria e valor de carta (com teste).
+- `modelo.ts`: carrega os modelos de `src/assets/modelos` e põe a placa Mercosul. Para refazer um modelo, veja `scripts/modelos.mjs`.
 
-Com "reduzir movimento" ligado no sistema, as cenas ficam paradas. Sem WebGL, aparecem as imagens e as bolinhas.
+Com "reduzir movimento" ligado, as cenas trocam sem animação. Sem WebGL, entram as imagens de `public/img/capa`.
+Abrir o site com `#teste` no endereço congela o tempo: `avancar(segundos)` no console desenha a cena quadro a quadro.
+
+Os modelos são CC BY 4.0: o crédito do rodapé é obrigatório.

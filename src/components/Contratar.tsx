@@ -82,7 +82,7 @@ export default function Contratar({ cat, sim, onFechar }: { cat: Categoria; sim:
             )}
           </dl>
           <p className="mt-4 text-xs text-papel/65 md:mt-6">
-            Você não paga nada aqui. Toda cobrança do consórcio é feita pela {site.administradora.curto}.
+            Você não paga nada aqui. Toda cobrança do consórcio é feita pelo {site.administradora.curto}.
           </p>
         </aside>
 
@@ -91,9 +91,9 @@ export default function Contratar({ cat, sim, onFechar }: { cat: Categoria; sim:
 
           {feito ? (
             <div className="troca">
-              <h2 id="t-contratar" className="pr-10 text-3xl font-extrabold">Pedido registrado.</h2>
+              <h2 id="t-contratar" className="pr-10 text-3xl font-extrabold">Falta só enviar.</h2>
               <p className="mt-3 text-tinta-2">
-                Protocolo <strong className="num text-tinta">{feito.prot}</strong>. Falta um passo: envie o resumo pelo WhatsApp.{' '}
+                Protocolo <strong className="num text-tinta">{feito.prot}</strong>. Envie o resumo pelo WhatsApp para a equipe receber o seu pedido.{' '}
                 {completo ? 'A equipe roda sua simulação oficial no Itaú e responde por lá' : 'A equipe responde por lá'}, {site.horarioEquipe}.
               </p>
               <a href={feito.link} target="_blank" rel="noreferrer" className="btn btn-ambar mt-6 w-full">

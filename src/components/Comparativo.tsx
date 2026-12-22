@@ -1,59 +1,34 @@
-import { motion } from 'motion/react'
 import type { Categoria } from '../config'
-import type { Simulacao } from '../lib/sim'
-import { pct, reais, reaisInteiro } from '../lib/format'
 import { useValorAnimado } from '../lib/animado'
+import { pct, reais, reaisInteiro } from '../lib/format'
+import type { Simulacao } from '../lib/sim'
 
-export default function Comparativo({ cat, sim }: { cat: Categoria; sim: Simulacao }) {
-  const fin = sim.financiamento
-  const maior = Math.max(fin.total, sim.totalConsorcio)
-  const economia = useValorAnimado(sim.economia)
+export default function Comparativo({ cat, sim, falhou }: { cat: Categoria; sim: Simulacao; falhou: boolean }) {
+  const fin = sim.financiamento, economia = useValorAnimado(Math.abs(sim.economia)), maior = Math.max(fin.total, sim.totalConsorcio)
   const linhas = [
-    { nome: 'Consórcio', total: sim.totalConsorcio, cor: 'bg-mata', detalhe: `${sim.prazo} meses, parcela cheia de ${reais(sim.parcelaCheia)}`, extra: `${reaisInteiro(sim.custoConsorcio)} de taxas e seguro` },
-    { nome: 'Financiamento', total: fin.total, cor: 'bg-tinta', detalhe: `${fin.prazo} parcelas de ${reais(fin.parcela)}`, extra: `${reaisInteiro(fin.juros)} de juros` },
+    { nome: 'Consórcio', cor: 'bg-[#f7d9a0]', total: sim.totalConsorcio, extra: `${reaisInteiro(sim.custoConsorcio)} de taxas e seguro`, detalhe: `${sim.prazo} meses, parcela cheia de ${reais(sim.parcelaCheia)}`, quando: 'O bem chega quando você for contemplado.' },
+    { nome: 'Financiamento', cor: 'bg-[#c0392b]', total: fin.total, extra: `${reaisInteiro(fin.juros)} de juros`, detalhe: `${fin.prazo} parcelas de ${reais(fin.parcela)}`, quando: 'O bem chega no primeiro dia.' },
   ]
   return (
-    <section id="comparativo" aria-labelledby="t-comp" className="mx-auto max-w-6xl px-5 py-16 lg:py-24">
-      <h2 id="t-comp" className="max-w-3xl text-4xl font-extrabold lg:text-6xl">A mesma compra, duas contas.</h2>
-      <p className="mt-4 max-w-xl text-lg text-tinta-2">
-        Quanto você paga ao todo por {reaisInteiro(sim.credito)} em cada caminho, usando a simulação que você fez lá em cima.
-      </p>
-
-      <div className="mt-12 space-y-8">
-        {linhas.map((l) => (
-          <div key={l.nome}>
-            <div className="flex flex-wrap items-baseline justify-between gap-x-6">
-              <h3 className="text-2xl font-bold">{l.nome}</h3>
-              <p className="num text-3xl font-extrabold lg:text-4xl">{reaisInteiro(l.total)}</p>
-            </div>
-            <div className="mt-3 h-7 bg-papel-2 lg:h-9">
-              <motion.div
-                className={`h-full origin-left ${l.cor}`}
-                initial={{ width: 0 }} whileInView={{ width: `${(l.total / maior) * 100}%` }} animate={{ width: `${(l.total / maior) * 100}%` }}
-                viewport={{ once: true, amount: 0.8 }} transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
-              />
-            </div>
-            <p className="mt-2 text-tinta-2">{l.detalhe} · {l.extra}</p>
+    <section id="comparativo" data-cena="comparar" aria-labelledby="t-comp" className="sobre-cena flex min-h-[125svh] items-end max-lg:pt-[50svh] lg:items-center">
+      <div className="veu lg:bg-[linear-gradient(to_right,rgb(7_19_14/0.94)_0%,rgb(7_19_14/0.76)_38%,transparent_60%)]" />
+      <div className="base relative mx-auto w-full max-w-7xl px-5 pb-24 lg:px-8 lg:pt-16 lg:pb-12">
+        <div className="max-w-lg">
+          <h2 id="t-comp" className="text-[clamp(2rem,8vw,2.75rem)] font-bold leading-[1.04] lg:text-5xl">O mesmo bem, duas contas.</h2>
+          <p className="mt-4 text-lg text-papel/85">Quanto sai {reaisInteiro(sim.credito)} em cada caminho. {falhou ? 'Cada barra' : 'No chão, cada faixa'} tem o comprimento do total pago.</p>
+          <div className="mt-6 space-y-4">
+            {linhas.map((l) => (
+              <div key={l.nome} className="border-t border-papel/25 pt-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-6"><h3 className="text-xl font-semibold">{l.nome}</h3><p className="num text-3xl font-bold">{reaisInteiro(l.total)}</p></div>
+                {falhou && <div className="my-2 h-4 bg-papel/10"><div className={`h-full ${l.cor}`} style={{ width: `${(l.total / maior) * 100}%` }} /></div>}
+                <p className="mt-1 text-papel/80"><span className={`mr-2 inline-block h-3 w-3 ${l.cor}`} aria-hidden="true" />{l.extra}. {l.detalhe}.</p>
+                <p className="text-papel/80">{l.quando}</p>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-
-      <div className="mt-12 grid gap-8 border-t-2 border-tinta pt-8 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
-        {sim.economia > 0 && (
-          <p>
-            <span className="block text-lg font-medium">No consórcio você paga</span>
-            <span className="num block text-[clamp(2rem,11vw,3.75rem)] font-extrabold leading-none text-mata lg:text-7xl">{reaisInteiro(economia)}</span>
-            <span className="block text-lg font-medium">a menos.</span>
-          </p>
-        )}
-        <div className="space-y-3 text-tinta-2">
-          <p>
-            <strong className="text-tinta">O outro lado da conta:</strong> no financiamento você leva o bem na hora. No consórcio, só quando
-            for contemplado, por sorteio ou lance. Se você não tem pressa, a diferença fica no seu bolso.
-          </p>
-          <p className="text-sm">
-            Conta ilustrativa. O financiamento é uma hipótese nossa: tabela Price a {pct(cat.jurosFinanciamento, 2)} ao mês em{' '}
-            {fin.prazo} meses, sem entrada, sem IOF e sem tarifas. O consórcio usa a referência mostrada acima, com seguro, sem contar os reajustes anuais da carta e das parcelas.
+          {sim.economia > 0 && <p className="mt-5 text-xl">No consórcio você paga <strong className="num whitespace-nowrap text-3xl text-ambar">{reaisInteiro(economia)}</strong> a menos, em troca de esperar a sua vez.</p>}
+          <p className="mt-5 text-sm text-papel/75">
+            Conta ilustrativa. O financiamento é uma hipótese nossa: tabela Price a {pct(cat.jurosFinanciamento, 2)} ao mês em {fin.prazo} meses, sem entrada, IOF ou tarifas. O consórcio usa a referência desta página, com seguro e sem os reajustes anuais.
           </p>
         </div>
       </div>

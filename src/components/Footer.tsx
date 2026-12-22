@@ -3,8 +3,8 @@ import { site } from '../config'
 export default function Footer() {
   const { administradora: adm, empresa } = site
   return (
-    <footer className="bg-tinta pb-28 text-papel/75 md:pb-0">
-      <div className="mx-auto max-w-6xl space-y-4 px-5 py-12 text-sm">
+    <footer className="relative border-t border-papel/15 bg-noite pb-28 text-papel/75">
+      <div className="mx-auto max-w-7xl space-y-4 px-5 py-14 lg:px-8 text-sm">
         <p className="font-display text-xl font-extrabold text-papel">{site.marca}</p>
         <p>
           {empresa.nome}, {empresa.endereco}
@@ -21,6 +21,11 @@ export default function Footer() {
           Atendimento da equipe: {site.horarioEquipe}. Já é consorciado? Central do Consórcio Itaú: {site.centralItau}.
         </p>
         <p>Seus dados são usados apenas para atender ao seu pedido de simulação ou contato, conforme a LGPD.</p>
+        <p className="text-xs text-papel/65">
+          Modelos 3D ilustrativos, sem relação com marcas: <a className="underline" href="https://vinish.dev/free-3d-models/" target="_blank" rel="noreferrer">vinish.dev</a> e{' '}
+          <a className="underline" href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noreferrer">Car Concept (Khronos Group)</a>, modificados, licença{' '}
+          <a className="underline" href="https://creativecommons.org/licenses/by/4.0/deed.pt-br" target="_blank" rel="noreferrer">CC BY 4.0</a>.
+        </p>
       </div>
     </footer>
   )

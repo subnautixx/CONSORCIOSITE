@@ -1,6 +1,6 @@
 # A capa: projeto do novo site
 
-Data: 22/12/2026. Situação: ideia aprovada; modelos trocados por gratuitos a pedido do dono e aguardando o visto dele.
+Data: 22/12/2026. Situação: construído. O pedido de 22/12 (carros com cara de Brasil, público mais exigente e explicação completa na rolagem) mudou partes do texto abaixo; vale a seção "O que mudou na construção".
 
 ## Por que
 
@@ -184,3 +184,16 @@ Medido hoje, comprimido: 126 KB de código da página e 147 KB do motor 3D, mais
 
 Movimento exato da câmera, curvas de animação, textos de apoio curtos, organização do código, formato das gravações
 e ordem de construção, desde que a abertura fique pronta primeiro para o dono ver.
+
+## O que mudou na construção
+
+- **Ordem da página:** abertura, a história do consórcio em sete cenas, sorteio interativo, do que é feita a parcela,
+  lance com números, consórcio × financiamento, para quem serve e para quem não serve, passo a passo até a chave,
+  segurança, dúvidas com glossário, "Esta é a sua" e rodapé.
+- **A cor da pessoa é sempre âmbar**, também no grupo. As outras capas são verdes.
+- **Nove modelos:** entraram sedã e picape. Carros, picape e caminhão usam placa Mercosul. Não há modelo de marca real:
+  os gratuitos que existem são cópias sem licença. Para isso, usar fotos da loja ou comprar um modelo licenciado.
+- **Carro que aparece por valor:** hatch até R$ 100 mil, sedã até R$ 150 mil, SUV até R$ 350 mil, esportivo acima.
+  A pessoa pode trocar a carroceria sem mudar o valor.
+- **Valor inicial do carro:** R$ 180 mil, para a primeira imagem ser o SUV.
+- **Peso medido:** 664 KB na primeira visita.

@@ -55,7 +55,7 @@ export const categorias: Categoria[] = [
   {
     id: 'carro', nome: 'Carro', artigo: 'um carro',
     oQueCompra: 'Carro de passeio, utilitário ou elétrico, 0 km ou usado com até 8 anos, de qualquer loja ou particular.',
-    min: 70_000, max: 600_000, passo: 5_000, inicial: 100_000,
+    min: 70_000, max: 600_000, passo: 5_000, inicial: 180_000,
     prazos: [60, 80, 100], prazoInicial: 100,
     planos: [
       { id: 'reduzida', nome: 'Parcela reduzida', fracao: 0.5 },
@@ -97,10 +97,3 @@ export const categorias: Categoria[] = [
 ]
 
 export const categoriaPorId = (id: CategoriaId) => categorias.find((c) => c.id === id)!
-
-export const imagens: Record<CategoriaId, string> = {
-  carro: '/img/hero-carro.webp',
-  moto: '/img/hero-moto.webp',
-  imovel: '/img/hero-imovel.webp',
-  pesados: '/img/hero-pesados.webp',
-}

@@ -1,5 +1,7 @@
 # Imagens para gerar (ChatGPT)
 
+> As quatro maquetes do topo saíram de uso com o site da capa. Continuam úteis o `og.png` e o logotipo, no fim da página.
+
 O site é verde-escuro (#0F3D2E), papel claro (#F4F1EA) e âmbar (#F5A524), com letras grandes e pouca decoração.
 As imagens entram no topo, abaixo do valor da parcela, sobre o fundo claro (#F4F1EA). Uma por categoria.
 
