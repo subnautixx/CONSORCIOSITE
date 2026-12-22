@@ -76,3 +76,8 @@ Consequência: enquanto o item 3 estiver pendente, a equipe não recebe o CPF e 
 - **Comparativo com financiamento:** usa taxas supostas (1,9% ao mês para carro, 0,95% para imóvel). O site avisa que é hipótese. Trocar se a loja tiver taxas reais.
 - **Publicação:** o site ainda não tem endereço. Falta escolher hospedagem e domínio.
 - **Horário de atendimento:** o site diz 9h às 18h (documento de regras da loja). A configuração da IA do consórcio no CRM está de 9h às 19h, todos os dias. Confirmar qual vale.
+
+## Endereço provisório
+
+O site está no Vercel, ligado a este branch: cada envio atualiza a página. O `vercel.json` tem um `noindex` para o
+Google não listar a versão provisória. **Tirar o `noindex` quando o site for para o endereço definitivo.**
