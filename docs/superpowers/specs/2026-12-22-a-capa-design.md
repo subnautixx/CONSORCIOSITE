@@ -137,7 +137,7 @@ computador. Sem tabela, a barra mostra só o pedido; quando nenhuma carta cabe n
 ## Peso e velocidade
 
 Medido hoje, comprimido: 126 KB de código da página e 147 KB do motor 3D, mais as fontes. O esportivo caiu de
-10 MB para 330 KB.
+10 MB para 260 KB.
 
 | Parte | Limite, comprimido |
 | --- | --- |
