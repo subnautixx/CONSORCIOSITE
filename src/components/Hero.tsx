@@ -1,11 +1,26 @@
-import { useState } from 'react'
-import { categorias, imagens, site, type Categoria, type CategoriaId, type PlanoId } from '../config'
+import { useEffect, useState } from 'react'
+import { categorias, imagens, site, type Categoria, type CategoriaId, type Plano, type PlanoId } from '../config'
 import { ajustarCredito, simular, tetoInicial, type porOrcamento, type Simulacao } from '../lib/sim'
 import { partesReais, pct, reais, reaisInteiro, soDigitos } from '../lib/format'
 import { motion, useReducedMotion } from 'motion/react'
+import { useValorAnimado } from '../lib/animado'
+import { useCena } from '../tresd/useCena'
 import { IconeWhats, Seta } from './Icones'
 
-const opcao = 'relative cursor-pointer rounded-lg border border-linha py-2 text-center text-sm sm:text-base hover:border-mata has-checked:bg-mata has-checked:text-papel has-checked:border-mata has-focus-visible:outline-2 has-focus-visible:outline-ambar has-focus-visible:outline-offset-2 motion-safe:transition-colors'
+const opcao = 'relative cursor-pointer rounded-lg border border-linha px-1 py-2 text-center text-sm hover:border-mata has-checked:bg-mata has-checked:text-papel has-checked:border-mata has-focus-visible:outline-2 has-focus-visible:outline-ambar has-focus-visible:outline-offset-2 has-disabled:cursor-default has-disabled:text-tinta-2 has-disabled:hover:border-linha motion-safe:transition-colors'
+
+const carregarPalco = () => import('../tresd/palco').then((m) => m.criarPalco)
+
+function Palco({ cat, credito, progresso }: { cat: Categoria; credito: number; progresso: number }) {
+  const { canvas, cena, pronta, falhou } = useCena(carregarPalco)
+  useEffect(() => cena?.mostrar(cat.id, credito), [cena, cat.id, credito])
+  useEffect(() => cena?.progresso(progresso), [cena, progresso])
+  if (falhou) return <img src={imagens[cat.id]} alt="" width="1200" height="800" className="mx-auto h-full w-auto object-contain" />
+  return (
+    <canvas ref={canvas} role="img" aria-label={`Maquete 3D: ${cat.artigo}. Arraste para girar.`}
+      className={`h-full w-full cursor-grab touch-pan-y transition-opacity duration-500 active:cursor-grabbing ${pronta ? '' : 'opacity-0'}`} />
+  )
+}
 
 type Props = {
   cat: Categoria
@@ -26,15 +41,13 @@ export default function Hero({ cat, sim, orcamento, opcoes, onOrcamento, whatsap
   const [edicao, setEdicao] = useState<string | null>(null)
   const texto = edicao ?? reaisInteiro(sim.credito)
 
-  const [inteiro, centavos] = partesReais(sim.parcela)
+  const [inteiro, centavos] = partesReais(useValorAnimado(sim.parcela, 0.35))
   const semOpcao = !!opcoes && !opcoes.some(o => o.resultado)
   const minimo = Math.min(...(opcoes ?? []).map(o => o.minimo))
   const maximo = Math.max(...(opcoes ?? []).map(o => o.maximo))
   const limite = Math.round(Number(orcamento?.replace(',', '.') || 0) * 100)
   const progresso = opcoes ? Math.min(limite / maximo, 1) * 100 : ((sim.credito - cat.min) / (cat.max - cat.min)) * 100
   const reduzir = useReducedMotion()
-  const angulo = (progresso / 100 - 0.5) * 64
-  const imagem = imagens[cat.id]
   const plano = sim.plano
   const reduzida = !!plano && plano.fracao < 1
 
@@ -44,55 +57,41 @@ export default function Hero({ cat, sim, orcamento, opcoes, onOrcamento, whatsap
     setEdicao(null)
   }
 
-  const linhas: [string, string][] = plano
-    ? [
-        ['Taxa de administração', plano.taxaAdm ? `${pct(plano.taxaAdm, 2)} no plano todo` : 'definida na simulação oficial'],
-        ['Fundo de reserva', plano.fundoReserva ? `${pct(plano.fundoReserva)} no plano todo` : 'definido na simulação oficial'],
-        ['Seguro (opcional)', plano.comSeguro ? 'já incluído no valor' : `com ele, ${reais(sim.parcelaComSeguro!)}`],
-        ['Reajuste', plano.reajuste],
-        ['Juros, entrada e taxa de adesão', 'não tem'],
-      ]
-    : []
+  const linhas: [string, string][] = [
+    ['Taxa de administração', `${pct(cat.taxaAdm)} no plano todo`],
+    ['Fundo de reserva', `${pct(cat.fundoReserva)} no plano todo`],
+    ['Seguro', `${reais(sim.seguro)} por mês, já incluído`],
+    ['Reajuste', cat.reajuste],
+    ['Juros, entrada e taxa de adesão', 'não tem'],
+  ]
+  /** O que cada botão mostra: a parcela da carta escolhida ou a maior carta que cabe no limite. */
+  const naOpcao = (p: Plano, prazo: number) => {
+    const o = opcoes?.find(x => x.plano.id === p.id && x.prazo === prazo)
+    if (!opcoes) return { texto: reais(simular(cat, p, sim.credito, prazo).parcela), cabe: true }
+    return { texto: o?.resultado ? reaisInteiro(o.resultado.credito) : `mín. ${reaisInteiro((o?.minimo ?? 0) / 100)}/mês`, cabe: !!o?.resultado }
+  }
 
   return (
-    <section id="simular" className="bg-mata text-papel">
-      <div className="mx-auto grid max-w-6xl items-center gap-5 px-4 py-6 sm:px-6 lg:grid-cols-2 lg:gap-14 lg:py-12">
-        <div className="flex items-center justify-between lg:block">
-          <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-widest text-folha">Consórcio Itaú com a {site.marca}</p>
-            <h1 className="text-3xl font-extrabold leading-none sm:text-5xl lg:text-[clamp(3.25rem,5.5vw,4.5rem)]">
-              Planeje a compra de <motion.span key={cat.id} className="block text-ambar"
-                initial={reduzir ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.32 }}>{cat.artigo}.</motion.span>
-            </h1>
-            <p className="mt-4 hidden max-w-md text-papel/80 lg:block">{cat.oQueCompra}</p>
-          </div>
-          <div className="relative isolate w-[36%] shrink-0 sm:max-w-60 lg:mt-4 lg:w-full lg:max-w-none">
-            <svg aria-hidden="true" viewBox="0 0 500 375" className="absolute inset-0 -z-10 w-full text-ambar">
-              <path d="M144 72 A200 200 0 0 1 356 72" fill="none" stroke="currentColor" strokeDasharray="2 6" />
-              <motion.g style={{ transformBox: 'view-box', originX: '250px', originY: '242px' }}
-                initial={reduzir ? false : { rotate: -32 }} animate={{ rotate: angulo }}
-                transition={reduzir ? { duration: 0 } : { type: 'spring', stiffness: 160, damping: 24 }}>
-                <circle cx="250" cy="42" r="25" fill="currentColor" />
-                <circle cx="250" cy="42" r="32" fill="none" stroke="currentColor" opacity=".5" />
-              </motion.g>
-            </svg>
-            <img key={imagem} src={imagem} alt="" width="1200" height="800" fetchPriority="high"
-              className="w-full pt-[8%]" onLoad={event => {
-                if (!reduzir) event.currentTarget.animate(
-                  { clipPath: ['circle(0% at 50% 85%)', 'circle(110% at 50% 85%)'] },
-                  { duration: 580, easing: 'cubic-bezier(.25,.75,.25,1)' },
-                )
-              }} />
-          </div>
+    <section id="simular" className="bg-mata text-papel lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(30rem,42%)]">
+      <div className="flex flex-col px-5 pt-7 lg:sticky lg:top-16 lg:h-[calc(100dvh-4rem)] lg:max-h-[62rem] lg:min-h-[36rem] lg:pt-12 lg:pl-[max(1.25rem,calc((100vw-72rem)/2+1.25rem))]">
+        <h1 className="text-[clamp(2.5rem,11vw,3.5rem)] font-extrabold leading-[0.95] lg:text-[clamp(3.5rem,5.6vw,5.5rem)]">
+          Planeje a compra de <motion.span key={cat.id} className="inline-block text-ambar"
+            initial={reduzir ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.32 }}>{cat.artigo}.</motion.span>
+        </h1>
+        <p className="mt-4 hidden max-w-md text-papel/80 lg:block">{cat.oQueCompra}</p>
+        <div className="-mx-5 h-[17rem] sm:h-[22rem] lg:mr-0 lg:min-h-0 lg:flex-1">
+          <Palco cat={cat} credito={sim.credito} progresso={progresso / 100} />
         </div>
+      </div>
 
-        <div className="min-w-0 rounded-3xl bg-papel p-4 text-tinta shadow-xl sm:p-8">
+      <div className="min-w-0 rounded-t-3xl bg-papel px-5 py-6 text-tinta sm:px-8 lg:rounded-none lg:px-12 lg:py-10">
+        <div className="mx-auto max-w-xl lg:mx-0 lg:max-w-lg">
           <div role="group" aria-label="Tipo de bem" className="grid grid-cols-4 rounded-xl bg-papel-2 p-1">
             {categorias.map(c => (
               <button key={c.id} type="button" aria-pressed={cat.id === c.id}
                 onClick={() => c.id !== cat.id && onCategoria(c.id)}
-                className="relative min-h-11 cursor-pointer rounded-lg text-[13px] font-semibold hover:underline aria-pressed:bg-mata aria-pressed:text-papel sm:text-base">
+                className="relative min-h-11 cursor-pointer rounded-lg text-sm font-semibold hover:underline aria-pressed:bg-mata aria-pressed:text-papel sm:text-base">
                 {c.nome}
                 {c.id === cat.id && (
                   <motion.span layoutId={reduzir ? undefined : 'categoria-ativa'} aria-hidden="true"
@@ -120,7 +119,7 @@ export default function Hero({ cat, sim, orcamento, opcoes, onOrcamento, whatsap
                 Meu limite mensal inicial
                 <span className="num border-b-2 border-ambar text-xl font-bold text-mata">R$
                   <input inputMode="decimal" value={orcamento ?? ''} placeholder="0,00"
-                    className="w-[7em] text-right" onFocus={e => e.target.select()}
+                    className="ml-1 text-right" style={{ width: `${Math.max(4, orcamento?.length ?? 0) + 0.5}ch` }} onFocus={e => e.target.select()}
                     onBlur={() => onOrcamento((limite / 100).toFixed(2).replace('.', ','))}
                     onChange={e => {
                       const entrada = e.target.value.replace(/^R\$\s*/, '')
@@ -138,7 +137,6 @@ export default function Hero({ cat, sim, orcamento, opcoes, onOrcamento, whatsap
                 <span>R$ 0</span><span>{reais(maximo / 100)}</span>
               </div>
               <p className="mt-2 text-sm text-tinta-2">
-                {cat.maxReferencia && <>Cartas de até {reaisInteiro(cat.maxReferencia)}. Usamos o maior valor da faixa inicial. </>}
                 O limite vale para a primeira parcela. As seguintes podem aumentar.
               </p>
             </div>
@@ -171,57 +169,38 @@ export default function Hero({ cat, sim, orcamento, opcoes, onOrcamento, whatsap
             </div>
           ) : plano ? (
             <>
-              {opcoes ? (
-                <fieldset className="my-4">
-                  <legend className="mb-2 font-semibold">Maior carta estimada por opção</legend>
-                  <div className="grid grid-cols-2 gap-2">
-                    {opcoes.map(o => (
-                      <label key={o.plano.id + o.prazo} className={opcao + ' has-disabled:cursor-default has-disabled:text-tinta-2'}>
-                        <input className="sr-only" type="radio" name="opcao" disabled={!o.resultado}
-                          checked={o.resultado === sim} onChange={() => { onPlano(o.plano.id); onPrazo(o.prazo) }} />
-                        {cat.planos.length > 1 ? o.plano.nome : `${o.prazo} meses`}
-                        <span className="num block font-bold">
-                          {o.resultado ? reaisInteiro(o.resultado.credito) : `Mín. ${reais(o.minimo / 100)}/mês`}
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                  {cat.prazos.length === 1 && <p className="mt-2 text-sm">Prazo de {sim.prazo} meses</p>}
-                </fieldset>
-              ) : cat.prazos.length > 1 ? (
-                <fieldset className="my-4">
-                  <legend className="mb-2 font-semibold">
-                    {reduzida ? 'Parcela estimada até a contemplação' : 'Parcela mensal estimada'}
-                  </legend>
-                  <div className="grid grid-cols-2 gap-2">
-                    {cat.prazos.map(p => (
+              <fieldset className="mt-5">
+                <legend className="mb-2 font-semibold">{opcoes ? 'Maior carta em cada prazo' : 'Prazo'}</legend>
+                <div className="grid grid-cols-3 gap-2">
+                  {cat.prazos.map(p => {
+                    const o = naOpcao(plano, p)
+                    return (
                       <label key={p} className={opcao}>
-                        <input className="sr-only" type="radio" name="prazo" value={p}
+                        <input className="sr-only" type="radio" name="prazo" value={p} disabled={!o.cabe}
                           checked={p === sim.prazo} onChange={() => onPrazo(p)} />
                         {p} meses
-                        <span className="num block font-bold">{reais(simular(cat, plano, sim.credito, p).parcela)}</span>
+                        <span className="num block font-bold">{o.texto}</span>
                       </label>
-                    ))}
-                  </div>
-                </fieldset>
-              ) : (
-                <p className="my-4 flex justify-between font-semibold">Prazo <span>{sim.prazo} meses</span></p>
-              )}
-              {!opcoes && cat.planos.length > 1 && (
-                <fieldset className="mb-4">
-                  <legend className="mb-2 font-semibold">Parcela inicial estimada</legend>
-                  <div className="grid grid-cols-2 gap-2">
-                    {cat.planos.map(p => (
+                    )
+                  })}
+                </div>
+              </fieldset>
+              <fieldset className="mt-4 mb-5">
+                <legend className="mb-2 font-semibold">Como pagar até a contemplação</legend>
+                <div className="grid grid-cols-2 gap-2">
+                  {cat.planos.map(p => {
+                    const o = naOpcao(p, sim.prazo)
+                    return (
                       <label key={p.id} className={opcao}>
-                        <input className="sr-only" type="radio" name="plano" value={p.id}
+                        <input className="sr-only" type="radio" name="plano" value={p.id} disabled={!o.cabe}
                           checked={p.id === plano.id} onChange={() => onPlano(p.id)} />
                         {p.nome}
-                        <span className="num block font-bold">{reais(simular(cat, p, sim.credito, sim.prazo).parcela)}</span>
+                        <span className="num block font-bold">{o.texto}</span>
                       </label>
-                    ))}
-                  </div>
-                </fieldset>
-              )}
+                    )
+                  })}
+                </div>
+              </fieldset>
               <div className="border-t border-linha pt-4">
                 {opcoes && (
                   <div aria-hidden="true">
@@ -233,16 +212,16 @@ export default function Hero({ cat, sim, orcamento, opcoes, onOrcamento, whatsap
                 )}
                 <p className="text-tinta-2">{reduzida ? 'Até ser contemplado, você paga perto de' : 'Sua parcela fica perto de'}</p>
                 <p aria-live="polite" className="sr-only">{opcoes && `Carta de ${reaisInteiro(sim.credito)}, `}{reais(sim.parcela)} por mês</p>
-                <p aria-hidden="true" className={`num font-extrabold leading-tight text-mata ${opcoes ? 'text-2xl' : 'text-[clamp(2rem,10vw,4rem)]'}`}>
+                <p aria-hidden="true" className={`num font-extrabold leading-tight text-mata ${opcoes ? 'text-2xl' : 'text-[clamp(3rem,14vw,5rem)] !leading-none'}`}>
                   <span className="text-[0.55em]">R$ </span>{inteiro}<span className="text-[0.55em]">,{centavos}</span>
                 </p>
                 <p className="text-sm text-tinta-2">
-                  por mês{sim.faixa && <>, numa faixa de {reais(sim.faixa[0])} a {reais(sim.faixa[1])}</>}.
+                  por mês, com taxas e seguro.
                 </p>
                 {reduzida && (
                   <p className="mt-3 border-l-4 border-ambar pl-3 text-sm">
                     É a parcela reduzida: {pct(1 - plano.fracao)} menor até a contemplação. Depois, o que você deixou de pagar
-                    entra nas parcelas seguintes e elas sobem. A parcela cheia deste plano hoje seria de {reais(sim.parcelaCheia)}.
+                    entra nas parcelas seguintes e elas sobem. A parcela cheia hoje seria de {reais(sim.parcelaCheia)}.
                   </p>
                 )}
               </div>
@@ -268,12 +247,12 @@ export default function Hero({ cat, sim, orcamento, opcoes, onOrcamento, whatsap
             </div>
           )}
 
-          <div className="mt-5 flex flex-col gap-2 sm:flex-row lg:flex-col xl:flex-row">
+          <div className="mt-5 flex flex-col gap-2 sm:flex-row">
             {!semOpcao && <button type="button" onClick={onContratar} className="btn px-3 btn-ambar flex-[1.4] whitespace-nowrap text-base">Pedir simulação oficial <Seta /></button>}
             <a href={whatsapp} target="_blank" rel="noreferrer" className="btn px-3 btn-linha flex-1 text-base"><IconeWhats /> Tirar dúvidas</a>
           </div>
           <p className="mt-3 text-sm text-tinta-2">
-            {cat.fonte} Não é oferta: o valor exato depende do grupo e do seu CPF e sai na simulação oficial.
+            {plano && 'Valor de referência. '}Não é oferta: o valor exato depende do grupo e do seu CPF e sai na simulação oficial.
           </p>
         </div>
       </div>

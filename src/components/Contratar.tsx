@@ -66,9 +66,9 @@ export default function Contratar({ cat, sim, onFechar }: { cat: Categoria; sim:
     <dialog
       ref={dialogo} onClose={onFechar} aria-labelledby="t-contratar"
       onClick={(e) => e.target === dialogo.current && dialogo.current?.close()}
-      className="m-0 h-dvh max-h-none w-full max-w-none bg-papel text-tinta backdrop:bg-tinta/60 md:m-auto md:h-auto md:max-h-[92dvh] md:max-w-4xl md:rounded-2xl"
+      className="m-0 h-dvh max-h-none w-full max-w-none bg-papel text-tinta backdrop:bg-tinta/60 md:m-auto md:h-fit md:max-h-[92dvh] md:max-w-4xl md:rounded-2xl"
     >
-      <div className="grid min-h-full md:grid-cols-[1fr_1.25fr]">
+      <div className="grid min-h-full md:min-h-0 md:grid-cols-[1fr_1.25fr]">
         <aside className="bg-tinta px-6 py-5 text-papel md:p-8">
           <p className="text-sm text-papel/70">Sua cota</p>
           <p className="font-display text-2xl font-extrabold md:mt-1 md:text-3xl">{cat.nome}</p>

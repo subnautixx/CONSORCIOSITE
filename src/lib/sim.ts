@@ -1,19 +1,17 @@
-import { SEGURO_MES, type Categoria, type Plano } from '../config'
+import type { Categoria, Plano } from '../config'
 
 export type Simulacao = {
   credito: number
   prazo: number
   plano: Plano | null
-  /** Sem tabela de referência para a categoria: a parcela só sai na simulação oficial. */
+  /** Sem referência para a categoria: a parcela só sai na simulação oficial. */
   semReferencia: boolean
   /** Parcela até a contemplação (igual à cheia no plano de parcela cheia). */
   parcela: number
-  /** Faixa de referência, quando a tabela dá uma faixa em vez de um valor. */
-  faixa: [number, number] | null
   /** Parcela cheia do plano, sem considerar reajustes. */
   parcelaCheia: number
-  /** Parcela com o seguro opcional, quando a referência é sem seguro. */
-  parcelaComSeguro: number | null
+  /** Quanto da parcela atual é seguro. */
+  seguro: number
   totalConsorcio: number
   custoConsorcio: number
   financiamento: { prazo: number; parcela: number; total: number; juros: number }
@@ -30,25 +28,22 @@ export function simular(cat: Categoria, plano: Plano | null, credito: number, pr
   const vazio = { prazo: 0, parcela: 0, total: 0, juros: 0 }
   if (!plano) {
     return {
-      credito, prazo, plano: null, semReferencia: true, parcela: 0, faixa: null, parcelaCheia: 0, parcelaComSeguro: null,
+      credito, prazo, plano: null, semReferencia: true, parcela: 0, parcelaCheia: 0, seguro: 0,
       totalConsorcio: 0, custoConsorcio: 0, financiamento: vazio, economia: 0,
     }
   }
-  const [fMin, fMax] = plano.fator
-  const fator = (fMin + fMax) / 2
-  const parcelaCheia = (credito * fator) / prazo
+  const totalSemSeguro = credito * (1 + cat.taxaAdm + cat.fundoReserva)
+  const seguroCheio = credito * cat.seguroMes
+  const parcelaCheia = totalSemSeguro / prazo + seguroCheio
   const parcela = parcelaCheia * plano.fracao
-  const faixa: [number, number] | null =
-    fMin === fMax ? null : [((credito * fMin) / prazo) * plano.fracao, ((credito * fMax) / prazo) * plano.fracao]
-  const totalConsorcio = credito * fator
+  const totalConsorcio = parcelaCheia * prazo
 
   const prazoFin = Math.min(prazo, cat.prazoMaxFinanciamento)
   const parcelaFin = parcelaPrice(credito, cat.jurosFinanciamento, prazoFin)
   const totalFin = parcelaFin * prazoFin
 
   return {
-    credito, prazo, plano, semReferencia: false, parcela, faixa, parcelaCheia,
-    parcelaComSeguro: plano.comSeguro ? null : parcela + credito * fator * SEGURO_MES,
+    credito, prazo, plano, semReferencia: false, parcela, parcelaCheia, seguro: seguroCheio * plano.fracao,
     totalConsorcio,
     custoConsorcio: totalConsorcio - credito,
     financiamento: { prazo: prazoFin, parcela: parcelaFin, total: totalFin, juros: totalFin - credito },
@@ -63,13 +58,13 @@ export function ajustarCredito(cat: Categoria, valor: number): number {
   return Math.round(preso / cat.passo) * cat.passo
 }
 
-/** Limite inicial em centavos, usando a ponta superior da faixa de referência. */
+/** Parcela inicial em centavos, arredondada para cima. */
 export function tetoInicial(sim: Simulacao) {
-  return Math.ceil((sim.faixa?.[1] ?? sim.parcela) * 100 - 1e-7)
+  return Math.ceil(sim.parcela * 100 - 1e-7)
 }
 
 export function porOrcamento(cat: Categoria, limite: number) {
-  const max = Math.min(cat.max, cat.maxReferencia ?? cat.max)
+  const max = cat.max
   return cat.planos.flatMap(plano => cat.prazos.map(prazo => {
     const calcular = (valor: number) => simular(cat, plano, valor, prazo)
     const minimo = tetoInicial(calcular(cat.min))

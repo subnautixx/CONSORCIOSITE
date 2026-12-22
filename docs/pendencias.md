@@ -1,6 +1,6 @@
 # Pendências do site de consórcio
 
-Situação em 12/12/2026. O site funciona e está no branch `claude/beautiful-maxwell-c4hkq3`, ainda sem endereço público.
+Situação em 22/12/2026. O site funciona e está no branch `claude/beautiful-maxwell-c4hkq3`, ainda sem endereço público.
 
 | Pendência | Situação |
 | --- | --- |
@@ -71,6 +71,8 @@ Consequência: enquanto o item 3 estiver pendente, a equipe não recebe o CPF e 
 ## Outros pontos em aberto
 
 - **Moto e pesados:** não há tabela de referência nos documentos do consórcio. O site mostra "sai na simulação oficial" em vez de um valor.
+- **Taxas da referência:** vêm do simulador da equipe (simulador-itau-pro.vercel.app): imóvel 23% + 3% e seguro de 0,054% ao mês; carro 18% + 3% e seguro de 0,056% ao mês. O grupo 40218 saiu do site. Para trocar, editar `categorias` em `src/config.ts`.
+- **Parcela reduzida:** 50% no carro e 30% no imóvel, conforme as regras da loja. Confirmar se vale para os grupos atuais.
 - **Comparativo com financiamento:** usa taxas supostas (1,9% ao mês para carro, 0,95% para imóvel). O site avisa que é hipótese. Trocar se a loja tiver taxas reais.
 - **Publicação:** o site ainda não tem endereço. Falta escolher hospedagem e domínio.
 - **Horário de atendimento:** o site diz 9h às 18h (documento de regras da loja). A configuração da IA do consórcio no CRM está de 9h às 19h, todos os dias. Confirmar qual vale.

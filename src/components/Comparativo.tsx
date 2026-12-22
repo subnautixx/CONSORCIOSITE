@@ -9,7 +9,7 @@ export default function Comparativo({ cat, sim }: { cat: Categoria; sim: Simulac
   const maior = Math.max(fin.total, sim.totalConsorcio)
   const economia = useValorAnimado(sim.economia)
   const linhas = [
-    { nome: 'Consórcio', total: sim.totalConsorcio, cor: 'bg-mata', detalhe: `${sim.prazo} meses, parcela cheia de ${reais(sim.parcelaCheia)}`, extra: `${reaisInteiro(sim.custoConsorcio)} de taxas${sim.plano?.comSeguro ? ' e seguro' : ''}` },
+    { nome: 'Consórcio', total: sim.totalConsorcio, cor: 'bg-mata', detalhe: `${sim.prazo} meses, parcela cheia de ${reais(sim.parcelaCheia)}`, extra: `${reaisInteiro(sim.custoConsorcio)} de taxas e seguro` },
     { nome: 'Financiamento', total: fin.total, cor: 'bg-tinta', detalhe: `${fin.prazo} parcelas de ${reais(fin.parcela)}`, extra: `${reaisInteiro(fin.juros)} de juros` },
   ]
   return (
@@ -53,8 +53,7 @@ export default function Comparativo({ cat, sim }: { cat: Categoria; sim: Simulac
           </p>
           <p className="text-sm">
             Conta ilustrativa. O financiamento é uma hipótese nossa: tabela Price a {pct(cat.jurosFinanciamento, 2)} ao mês em{' '}
-            {fin.prazo} meses, sem entrada, sem IOF e sem tarifas. O consórcio usa a referência do Itaú mostrada acima
-            {sim.plano?.comSeguro ? ', com seguro' : ', sem seguro'}, sem contar os reajustes anuais da carta e das parcelas.
+            {fin.prazo} meses, sem entrada, sem IOF e sem tarifas. O consórcio usa a referência mostrada acima, com seguro, sem contar os reajustes anuais da carta e das parcelas.
           </p>
         </div>
       </div>

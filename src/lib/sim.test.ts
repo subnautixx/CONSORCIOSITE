@@ -10,28 +10,22 @@ const imovel = categoriaPorId('imovel')
 const plano = (c: typeof carro, id: string) => c.planos.find((p) => p.id === id)!
 
 describe('simular', () => {
-  it('imóvel bate com o material do grupo 40218 (carta de R$ 150 mil, 219 meses)', () => {
-    const cheia = simular(imovel, plano(imovel, 'cheia'), 150_000, 219)
-    expect(cheia.parcela).toBeCloseTo(813.31, 0) // sem seguro
-    expect(cheia.parcelaComSeguro!).toBeCloseTo(897.38, 0)
-    const reduzida = simular(imovel, plano(imovel, 'reduzida'), 150_000, 219)
-    expect(reduzida.parcela).toBeCloseTo(593.26, 0)
-    expect(reduzida.parcelaComSeguro!).toBeCloseTo(680.87, 0)
-    expect(reduzida.faixa).toBeNull()
+  it('bate com o simulador da equipe', () => {
+    // R$ 200 mil, 200 meses, 23% + 3%, seguro 0,054%: R$ 1.368,00 cheia.
+    const cheia = simular(imovel, plano(imovel, 'cheia'), 200_000, 200)
+    expect(cheia.parcela).toBeCloseTo(1368, 2)
+    const reduzida = simular(imovel, plano(imovel, 'reduzida'), 200_000, 200)
+    expect(reduzida.parcela).toBeCloseTo(957.6, 2)
+    expect(reduzida.parcelaCheia).toBeCloseTo(1368, 2)
+    // R$ 80 mil, 60 meses, 18% + 3%, seguro 0,056%.
+    expect(simular(carro, plano(carro, 'cheia'), 80_000, 60).parcela).toBeCloseTo(1658.13, 2)
   })
 
-  it('carro fica dentro da faixa da tabela da campanha', () => {
-    // Tabela: carta de R$ 100 mil, 95 a 100 meses, de R$ 675,99 a R$ 724,25.
+  it('o total do consórcio soma taxas e seguro do plano todo', () => {
     const s = simular(carro, plano(carro, 'reduzida'), 100_000, 100)
-    expect(s.faixa![0]).toBeGreaterThan(650)
-    expect(s.faixa![1]).toBeLessThan(725)
-    expect(s.parcela).toBeGreaterThan(s.faixa![0])
-    expect(s.parcela).toBeLessThan(s.faixa![1])
-    expect(s.parcelaCheia).toBeCloseTo(s.parcela * 2)
-    // Tabela: carta de R$ 210 mil, 97 a 100 meses, de R$ 1.395,52 a R$ 1.481,86.
-    const g = simular(carro, plano(carro, 'reduzida'), 210_000, 100)
-    expect(g.faixa![0]).toBeLessThanOrEqual(1395.52)
-    expect(g.faixa![1]).toBeGreaterThan(1395.52)
+    expect(s.parcela).toBeCloseTo(633, 2)
+    expect(s.totalConsorcio).toBeCloseTo(126_600, 2)
+    expect(s.custoConsorcio).toBeCloseTo(26_600, 2)
   })
 
   it('financiamento respeita o prazo máximo da categoria', () => {
@@ -102,19 +96,18 @@ describe('sorteio ilustrativo', () => {
 })
 
 describe('simulação pelo orçamento inicial em centavos', () => {
-  it('usa o teto da faixa e não a média', () => {
-    expect(porOrcamento(carro, 68_799)[1].resultado?.credito).toBe(95_000)
-    expect(porOrcamento(carro, 68_800)[1].resultado?.credito).toBe(100_000)
+  const buscar = (cat: typeof carro, limite: number, id: string, prazo: number) =>
+    porOrcamento(cat, limite).find(o => o.plano.id === id && o.prazo === prazo)?.resultado?.credito
+
+  it('vira a carta exatamente no centavo da parcela', () => {
+    expect(buscar(carro, 63_299, 'reduzida', 100)).toBe(95_000)
+    expect(buscar(carro, 63_300, 'reduzida', 100)).toBe(100_000)
   })
 
-  it('não oferece crédito abaixo do mínimo e respeita o máximo da tabela', () => {
-    expect(porOrcamento(carro, 48_159).every(o => !o.resultado)).toBe(true)
-    expect(porOrcamento(carro, 48_160)[1].resultado?.credito).toBe(70_000)
-    expect(porOrcamento(carro, 999_999).every(o => o.resultado?.credito === 210_000)).toBe(true)
-  })
-
-  it('compara parcela cheia e reduzida de imóvel', () => {
-    expect(porOrcamento(imovel, 100_000).map(o => o.resultado?.credito)).toEqual([250_000, 180_000])
+  it('não oferece crédito abaixo do mínimo e respeita o máximo', () => {
+    expect(porOrcamento(carro, 44_309).every(o => !o.resultado)).toBe(true)
+    expect(buscar(carro, 44_310, 'reduzida', 100)).toBe(70_000)
+    expect(porOrcamento(carro, 9_999_999).every(o => o.resultado?.credito === carro.max)).toBe(true)
   })
 
   it('não estima sem referência', () => {
@@ -124,13 +117,13 @@ describe('simulação pelo orçamento inicial em centavos', () => {
 
   it('encontra a maior carta da grade em cada limite', () => {
     for (const cat of [carro, imovel]) {
-      for (let valor = cat.min; valor <= (cat.maxReferencia ?? cat.max); valor += cat.passo) {
-        for (const o of porOrcamento(cat, 0)) {
-          const teto = tetoInicial(simular(cat, o.plano, valor, o.prazo))
-          const buscar = (limite: number) => porOrcamento(cat, limite)
-            .find(item => item.plano === o.plano && item.prazo === o.prazo)?.resultado?.credito
-          expect(buscar(teto)).toBe(valor)
-          expect(buscar(teto - 1) ?? 0).toBeLessThan(valor)
+      for (let valor = cat.min; valor <= cat.max; valor += cat.passo * 7) {
+        for (const p of cat.planos) {
+          for (const prazo of cat.prazos) {
+            const teto = tetoInicial(simular(cat, p, valor, prazo))
+            expect(buscar(cat, teto, p.id, prazo)).toBe(valor)
+            expect(buscar(cat, teto - 1, p.id, prazo) ?? 0).toBeLessThan(valor)
+          }
         }
       }
     }
