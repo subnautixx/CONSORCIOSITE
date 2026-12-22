@@ -1,6 +1,6 @@
 # A capa: projeto do novo site
 
-Data: 22/12/2026. Situação: aguardando aprovação.
+Data: 22/12/2026. Situação: ideia aprovada; modelos trocados por gratuitos a pedido do dono e aguardando o visto dele.
 
 ## Por que
 
@@ -113,26 +113,29 @@ computador. Sem tabela, a barra mostra só o pedido; quando nenhuma carta cabe n
 
 ## Os modelos
 
-| Bem | Quando aparece | Origem |
-| --- | --- | --- |
-| Hatch | carro abaixo de R$ 120 mil | gerar |
-| SUV | carro de R$ 120 mil a R$ 350 mil | gerar |
-| Esportivo | carro acima de R$ 350 mil | pronto e testado: Car Concept, da Khronos |
-| Casa | imóvel até R$ 800 mil | gerar |
-| Sobrado | imóvel acima de R$ 800 mil | gerar |
-| Moto | moto | gerar |
-| Caminhão | pesados | gerar |
+Todos gratuitos, com uso comercial liberado (licença CC BY 4.0). Nada gerado por IA e nenhum crédito gasto.
 
-- Procurei modelos gratuitos: os bons são de marcas reais, de ficção científica ou exigem conta para baixar. Por
-  isso, gerar com IA é a escolha para os outros seis.
-- **Custo:** 12,5 créditos por tentativa no gerador 3D já conectado. Teto de 225 créditos (seis modelos, até três
-  tentativas cada). Só começa com a aprovação do dono.
-- Nenhum modelo pode lembrar marca, logo ou grade de montadora real. A placa traz "4F".
-- **Régua de qualidade:** cada modelo é fotografado na cena, ao lado do esportivo, e o dono aprova as fotos. Gerar os
-  modelos é a primeira etapa da obra. O que não passar em três tentativas volta para o dono decidir; até lá, a obra
-  segue com o modelo atual no lugar, e o site não é publicado com ele sem o dono concordar.
+| Bem | Quando aparece | Origem | Triângulos | Comprimido |
+| --- | --- | --- | --- | --- |
+| Hatch | carro abaixo de R$ 120 mil | Hot Hatchback, vinish.dev | 63 mil | 272 KB |
+| SUV | carro de R$ 120 mil a R$ 350 mil | Luxury SUV, vinish.dev | 60 mil | 272 KB |
+| Esportivo | carro acima de R$ 350 mil | Car Concept, Khronos | 62 mil | 260 KB |
+| Casa | imóvel até R$ 800 mil | Flat Roof Villa, vinish.dev | 3 mil | 193 KB |
+| Sobrado | imóvel acima de R$ 800 mil | Cantilever Villa, vinish.dev | 2 mil | 183 KB |
+| Moto | moto | Street Motorcycle, vinish.dev | 55 mil | 223 KB |
+| Caminhão | pesados | Box Truck, vinish.dev | 51 mil | 195 KB |
+
+- Arquivos originais: `https://models.vinish.dev/realistic-cars/` (`hot-hatchback.glb`, `luxury-suv.glb`),
+  `https://models.vinish.dev/motorcycles/street-motorcycle.glb`, `https://vinish-models.pages.dev/modern-villas/`
+  (`flat-roof-villa.glb`, `cantilever-villa.glb`) e `https://vinish-models.pages.dev/trucks/box-truck.glb`.
+- O autor declara desenhos próprios, sem marcas nem logos. As placas ficam lisas; "4F" entra na construção.
+- **Preparação:** nos veículos, saem as texturas e a malha é simplificada; nas casas, as texturas ficam em 512 px.
+  Cores trocadas para a paleta do site: hatch claro, SUV cinza-esverdeado, caminhão verde com faixa âmbar.
+- Nas casas, ao sair a capa as janelas acendem por dentro, no lugar dos faróis.
+- **Régua de qualidade:** o dono vê os sete na cena do teste e aprova antes de entrarem no site.
 - As faixas de valor acima substituem as de `src/tresd/modelos.ts`.
-- O esportivo teve os logos e texturas da Khronos removidos. Ele pede crédito (CC BY 4.0). O rodapé ganha uma linha de créditos discreta.
+- O esportivo teve os logos e texturas da Khronos removidos. O rodapé ganha uma linha de
+  créditos discreta para a Khronos e o vinish.dev, dizendo que os modelos foram modificados.
 
 ## Peso e velocidade
 
